@@ -42,7 +42,7 @@ test.describe('Sortable List - Clear Target On Drag Out', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move outside the list bounds
 		await page.mouse.move(
@@ -54,8 +54,8 @@ test.describe('Sortable List - Clear Target On Drag Out', () => {
 		// Release the mouse to drop
 		await page.mouse.up();
 
-		// Wait for the drop to start by checking the drag state changes to ptr-drop
-		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drop');
+		// Wait for the drop to start by checking the drag state changes to ptr-dropping
+		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-dropping');
 
 		// Wait for the drag operation to complete by checking the drag state returns to idle
 		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'idle');
@@ -84,7 +84,7 @@ test.describe('Sortable List - Clear Target On Drag Out', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move outside the list bounds
 		await page.mouse.move(
@@ -96,8 +96,8 @@ test.describe('Sortable List - Clear Target On Drag Out', () => {
 		// Release the mouse to drop
 		await page.mouse.up();
 
-		// Wait for the drop to start by checking the drag state changes to ptr-drop
-		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drop');
+		// Wait for the drop to start by checking the drag state changes to ptr-dropping
+		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-dropping');
 
 		// Wait for the drag operation to complete by checking the drag state returns to idle
 		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'idle');

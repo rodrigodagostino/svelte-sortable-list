@@ -46,7 +46,7 @@ test.describe('Sortable List - Inside Dialog', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the target position
 		await page.mouse.move(
@@ -87,7 +87,7 @@ test.describe('Sortable List - Inside Dialog', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the target position
 		await page.mouse.move(
@@ -219,8 +219,8 @@ test.describe('Sortable List - Inside Dialog', () => {
 		// Cancel the drag operation with the Escape key
 		await page.keyboard.press('Escape');
 
-		// Wait for cancel to start by checking the drag state changes to kbd-cancel
-		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-cancel');
+		// Wait for cancel to start by checking the drag state changes to kbd-canceling
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-canceling');
 
 		// Wait for the drag operation to complete by checking the drag state returns to idle
 		await expect(focusedItem).toHaveAttribute('data-drag-state', 'idle');

@@ -38,7 +38,7 @@ test.describe('Sortable List - Auto Scrolling Container', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the bottom edge of the wrapper to trigger auto scroll
 		await page.mouse.move(
@@ -91,7 +91,7 @@ test.describe('Sortable List - Auto Scrolling Container', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the top to trigger auto scroll
 		await page.mouse.move(
@@ -162,7 +162,7 @@ test.describe('Sortable List - Auto Scrolling Container', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the bottom edge of the viewport to trigger auto scroll, then hold still
 		const pointerY = viewport.height - 12;
@@ -242,7 +242,7 @@ test.describe('Sortable List - Auto Scrolling Container', () => {
 			const pointerX = draggedBox.x + draggedBox.width / 2;
 			await page.mouse.move(pointerX, draggedBox.y + draggedBox.height / 2);
 			await page.mouse.down();
-			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 			// Count the nodes added to or removed from the list from now on
 			await root.evaluate((el) => {
@@ -257,7 +257,7 @@ test.describe('Sortable List - Auto Scrolling Container', () => {
 			// Move to the bottom edge of the wrapper to trigger auto scroll
 			const pointerY = wrapperBox.y + wrapperBox.height;
 			await page.mouse.move(pointerX, pointerY, { steps: 40 });
-			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 
 			// Wait for the auto scroll to have moved the content a good distance
 			await expect.poll(() => wrapper.evaluate((el) => el.scrollTop)).toBeGreaterThan(200);
@@ -316,11 +316,11 @@ test.describe('Sortable List - Auto Scrolling Container', () => {
 		const pointerX = draggedBox.x + draggedBox.width / 2;
 		await page.mouse.move(pointerX, draggedBox.y + draggedBox.height / 2);
 		await page.mouse.down();
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the bottom edge of the wrapper, where auto scroll would kick in
 		await page.mouse.move(pointerX, wrapperBox.y + wrapperBox.height, { steps: 40 });
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 
 		// Wait for the time auto scroll would have needed to move the content
 		await page.waitForTimeout(1000);
@@ -367,12 +367,12 @@ test.describe('Sortable List - Auto Scrolling Container', () => {
 			const pointerX = draggedBox.x + draggedBox.width / 2;
 			await page.mouse.move(pointerX, draggedBox.y + draggedBox.height / 2);
 			await page.mouse.down();
-			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 			// Move close to the bottom edge of the wrapper and hold still
 			const pointerY = wrapperBox.y + wrapperBox.height - wrapperHeight * distance;
 			await page.mouse.move(pointerX, pointerY, { steps: 40 });
-			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 
 			// Wait for the time auto scroll needs to move the content
 			await page.waitForTimeout(1000);

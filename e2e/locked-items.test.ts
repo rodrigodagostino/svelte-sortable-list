@@ -164,7 +164,7 @@ test.describe('Sortable List - Locked Items', () => {
 		}
 
 		// Verify the swipe started a drag instead of scrolling the page
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 		expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
 		// Release the finger and wait for the drag operation to complete

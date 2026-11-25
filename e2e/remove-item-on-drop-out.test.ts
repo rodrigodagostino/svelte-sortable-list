@@ -44,7 +44,7 @@ test.describe('Sortable List - Remove Item On Drop Out', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Drag outside the list bounds
 		await page.mouse.move(
@@ -67,11 +67,11 @@ test.describe('Sortable List - Remove Item On Drop Out', () => {
 		// Release the mouse to drop
 		await page.mouse.up();
 
-		// Wait for the removal to start by checking the placeholder item state changes to ptr-remove
-		await expect(placeholderItem).toHaveAttribute('data-drag-state', 'ptr-remove');
+		// Wait for the removal to start by checking the placeholder item state changes to ptr-removing
+		await expect(placeholderItem).toHaveAttribute('data-drag-state', 'ptr-removing');
 
-		// Wait for the drag operation to complete by checking the dragged item state changes to ptr-remove
-		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-remove');
+		// Wait for the drag operation to complete by checking the dragged item state changes to ptr-removing
+		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-removing');
 
 		// Wait for the dragged item to be removed from the viewport
 		await expect(draggedItem1).not.toBeInViewport();
@@ -104,7 +104,7 @@ test.describe('Sortable List - Remove Item On Drop Out', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Drag outside the list bounds
 		await page.mouse.move(
@@ -126,11 +126,11 @@ test.describe('Sortable List - Remove Item On Drop Out', () => {
 		// Release the mouse to drop
 		await page.mouse.up();
 
-		// Wait for the removal to start by checking the placeholder item state changes to ptr-remove
-		await expect(placeholderItem).toHaveAttribute('data-drag-state', 'ptr-remove');
+		// Wait for the removal to start by checking the placeholder item state changes to ptr-removing
+		await expect(placeholderItem).toHaveAttribute('data-drag-state', 'ptr-removing');
 
-		// Wait for the drag operation to complete by checking the dragged item state changes to ptr-remove
-		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-remove');
+		// Wait for the drag operation to complete by checking the dragged item state changes to ptr-removing
+		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-removing');
 
 		// Wait for the dragged item to be removed from the viewport
 		await expect(draggedItem2).not.toBeInViewport();
@@ -182,7 +182,7 @@ test.describe('Sortable List - Remove Item On Drop Out', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Drag outside the list bounds
 		await page.mouse.move(
@@ -255,7 +255,7 @@ test.describe('Sortable List - Remove Item On Drop Out', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Drag outside the list bounds
 		await page.mouse.move(
@@ -282,7 +282,7 @@ test.describe('Sortable List - Remove Item On Drop Out', () => {
 
 		// Wait for the removal to start and the drag operation to fully complete
 		const placeholderItem = root.locator('.ssl-placeholder');
-		await expect(placeholderItem).toHaveAttribute('data-drag-state', 'ptr-remove');
+		await expect(placeholderItem).toHaveAttribute('data-drag-state', 'ptr-removing');
 		await expect(placeholderItem).toHaveCount(0);
 
 		// Verify exactly one item was removed

@@ -32,7 +32,7 @@ test.describe('Sortable List - Multiple Groups', () => {
 
 		// Start dragging with the Space key
 		await page.keyboard.press('Space');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Move right to target «Ready», the last list of «Group A»
 		await page.keyboard.press('ArrowRight');
@@ -114,7 +114,7 @@ test.describe('Sortable List - Multiple Groups', () => {
 
 		// Start dragging with the Space key
 		await page.keyboard.press('Space');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Move right to target «Shipped» — the second group’s list indexes start back at 0, so its
 		// last list must be reachable even though the page holds four lists in total
@@ -170,7 +170,7 @@ test.describe('Sortable List - Multiple Groups', () => {
 
 		// Start dragging with the Space key
 		await page.keyboard.press('Space');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// «Ready» must still be reachable, and moving past it must still be a no-op
 		await page.keyboard.press('ArrowRight');

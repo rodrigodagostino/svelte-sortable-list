@@ -35,7 +35,7 @@ test.describe('Sortable List - Auto Scrolling Multiple Lists', () => {
 			draggedBox.y + draggedBox.height / 2
 		);
 		await page.mouse.down();
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move over the target position. A single glide can outrun the per-frame pointer-move
 		// throttle in `handlePointerMove()`, so flush it with a rAF wait, then re-issue one
@@ -93,7 +93,7 @@ test.describe('Sortable List - Auto Scrolling Multiple Lists', () => {
 			draggedBox.y + draggedBox.height / 2
 		);
 		await page.mouse.down();
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move over the center of Doing Item 1 to target the «Doing» peer list
 		await page.mouse.move(
@@ -157,7 +157,7 @@ test.describe('Sortable List - Auto Scrolling Multiple Lists', () => {
 			draggedBox1.y + draggedBox1.height / 2
 		);
 		await page.mouse.down();
-		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the bottom edge of the viewport to trigger auto scroll
 		await page.mouse.move(
@@ -200,7 +200,7 @@ test.describe('Sortable List - Auto Scrolling Multiple Lists', () => {
 			draggedBox2.y + draggedBox2.height / 2
 		);
 		await page.mouse.down();
-		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the top to trigger auto scroll
 		await page.mouse.move(
@@ -248,7 +248,7 @@ test.describe('Sortable List - Auto Scrolling Multiple Lists', () => {
 
 		// Start dragging with the Space key, then move right to target the «Doing» peer list
 		await page.keyboard.press('Space');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 		await page.keyboard.press('ArrowRight');
 		await expect(doingList).toHaveAttribute('data-is-target', 'true');
 

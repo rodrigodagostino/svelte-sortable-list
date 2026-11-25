@@ -35,7 +35,7 @@ test.describe('Sortable List - Auto Scrolling Window', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the bottom edge of the viewport to trigger auto scroll
 		await page.mouse.move(
@@ -86,7 +86,7 @@ test.describe('Sortable List - Auto Scrolling Window', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the top to trigger auto scroll
 		await page.mouse.move(
@@ -137,7 +137,7 @@ test.describe('Sortable List - Auto Scrolling Window', () => {
 			draggedBox.y + draggedBox.height / 2
 		);
 		await page.mouse.down();
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the target position (center of List Item 3)
 		await page.mouse.move(
@@ -145,7 +145,7 @@ test.describe('Sortable List - Auto Scrolling Window', () => {
 			targetBox.y + targetBox.height / 2,
 			{ steps: 40 } // Smooth movement
 		);
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 
 		// Release the mouse to drop
 		await page.mouse.up();

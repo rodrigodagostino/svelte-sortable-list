@@ -79,8 +79,8 @@
 		}
 	}
 
-	&[data-drag-state="ptr-drop"] > .ssl-item-content,
-	&[data-drag-state="ptr-cancel"] > .ssl-item-content {
+	&[data-drag-state="ptr-dropping"] > .ssl-item-content,
+	&[data-drag-state="ptr-canceling"] > .ssl-item-content {
 		opacity: 0;
 		transition: opacity calc(var(--ssl-transition-duration) / 2) ease-in;
 	}

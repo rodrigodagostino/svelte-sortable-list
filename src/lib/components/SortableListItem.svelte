@@ -128,8 +128,8 @@ Serves as an individual item within `<SortableList.Root>`. Holds the data and co
 	const _isDisabled = $derived(isDisabled || rootState.props.isDisabled);
 
 	const isPointerDrag = $derived(rootState.dragState.startsWith('ptr'));
-	const isPointerPredropping = $derived(rootState.dragState === 'ptr-predrop');
-	const isPointerDropping = $derived(rootState.dragState === 'ptr-drop');
+	const isPointerStartingDrop = $derived(rootState.dragState === 'ptr-drop-starting');
+	const isPointerDropping = $derived(rootState.dragState === 'ptr-dropping');
 	const isKeyboardDrag = $derived(rootState.dragState.startsWith('kbd'));
 	const isKeyboardStartingDragOrDragging = $derived(rootState.dragState.startsWith('kbd-drag'));
 	const areInteractiveElementsTabbable = $derived(
@@ -152,14 +152,14 @@ Serves as an individual item within `<SortableList.Root>`. Holds the data and co
 	function getStyleLeft() {
 		if (!isDragged || !rect) return undefined;
 
-		if (isPointerPredropping || isPointerDropping) {
+		if (isPointerStartingDrop || isPointerDropping) {
 			const peerTarget = rootState.crossList?.targetList?.targetItem;
 			if (peerTarget)
 				return `${toFixedPosition('x', getItemRect(peerTarget).x, rootState.fixedOrigin)}px`;
 		}
 
 		if (
-			(isPointerPredropping || isPointerDropping) &&
+			(isPointerStartingDrop || isPointerDropping) &&
 			draggedRect &&
 			targetRect &&
 			typeof draggedIndex === 'number' &&
@@ -183,14 +183,14 @@ Serves as an individual item within `<SortableList.Root>`. Holds the data and co
 	function getStyleTop() {
 		if (!isDragged || !rect || !ref) return undefined;
 
-		if (isPointerPredropping || isPointerDropping) {
+		if (isPointerStartingDrop || isPointerDropping) {
 			const peerTarget = rootState.crossList?.targetList?.targetItem;
 			if (peerTarget)
 				return `${toFixedPosition('y', getItemRect(peerTarget).y, rootState.fixedOrigin)}px`;
 		}
 
 		if (
-			(isPointerPredropping || isPointerDropping) &&
+			(isPointerStartingDrop || isPointerDropping) &&
 			draggedRect &&
 			targetRect &&
 			typeof draggedIndex === 'number' &&
@@ -233,8 +233,8 @@ Serves as an individual item within `<SortableList.Root>`. Holds the data and co
 
 		if (
 			rootState.dragState === 'idle' ||
-			rootState.dragState === 'ptr-cancel' ||
-			rootState.dragState === 'kbd-cancel' ||
+			rootState.dragState === 'ptr-canceling' ||
+			rootState.dragState === 'kbd-canceling' ||
 			!rootState.itemRects ||
 			!rootState.draggedItem ||
 			!rect ||
@@ -246,9 +246,9 @@ Serves as an individual item within `<SortableList.Root>`. Holds the data and co
 		if (!isDragged) return getNeighborTransform();
 
 		if (isKeyboardDrag) return getKeyboardTransform();
-		if (rootState.dragState === 'ptr-remove') return ref?.style.transform;
-		if (rootState.dragState === 'ptr-drop') return 'translate3d(0, 0, 0)';
-		if (rootState.dragState === 'ptr-predrop') return getPredropTransform();
+		if (rootState.dragState === 'ptr-removing') return ref?.style.transform;
+		if (rootState.dragState === 'ptr-dropping') return 'translate3d(0, 0, 0)';
+		if (rootState.dragState === 'ptr-drop-starting') return getStartingDropTransform();
 
 		return getPointerTransform();
 	}
@@ -339,7 +339,7 @@ Serves as an individual item within `<SortableList.Root>`. Holds the data and co
 		return `translate3d(${x}px, ${y}px, 0)`;
 	}
 
-	function getPredropTransform() {
+	function getStartingDropTransform() {
 		const peerTarget = rootState.crossList?.targetList?.targetItem;
 		if (peerTarget) {
 			// Take a live read of the dragged item’s rect to avoid stale values.
@@ -596,16 +596,16 @@ Serves as an individual item within `<SortableList.Root>`. Holds the data and co
 			}
 		}
 
-		&[data-drag-state='ptr-drop'],
-		&[data-drag-state='ptr-cancel'],
+		&[data-drag-state='ptr-dropping'],
+		&[data-drag-state='ptr-canceling'],
 		&[data-drag-state*='kbd'],
 		:global(.ssl-root[data-is-group-dragging='true']) > &[data-drag-state='idle'],
 		:global(.ssl-root:not([data-drag-state='idle'])) > &[data-drag-state='idle'] {
 			transition: transform var(--ssl-transition-duration);
 		}
 
-		&[data-drag-state='ptr-drop'],
-		&[data-drag-state='ptr-cancel'] {
+		&[data-drag-state='ptr-dropping'],
+		&[data-drag-state='ptr-canceling'] {
 			transition-timing-function: var(--ssl-transition-easing);
 		}
 

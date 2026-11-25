@@ -113,9 +113,7 @@ Serves as a stand-in for the dragged item’s original position. Rendered by `<S
 		return (
 			rootState.crossList?.sourceList?.state === rootState &&
 			!!rootState.crossList.targetList &&
-			(rootState.dragState === 'ptr-predrop' ||
-				rootState.dragState === 'ptr-drop' ||
-				rootState.dragState === 'kbd-drop')
+			rootState.dragState.includes('drop')
 		);
 	}
 

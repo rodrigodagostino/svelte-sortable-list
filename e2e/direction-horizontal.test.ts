@@ -83,7 +83,7 @@ test.describe('Sortable List - Direction Horizontal', () => {
 		await page.keyboard.press('Space');
 
 		// Verify the drag state is active
-		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Move right twice to reach the List Item 3 position
 		await page.keyboard.press('ArrowRight');
@@ -115,7 +115,7 @@ test.describe('Sortable List - Direction Horizontal', () => {
 		await page.keyboard.press('Space');
 
 		// Verify the drag state is active
-		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Move right three times to reach the List Item 4 position
 		await page.keyboard.press('ArrowRight');

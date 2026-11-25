@@ -14,16 +14,16 @@ export class SortableListRootState {
 	props: RootProps = $state.raw({});
 	dragState:
 		| 'idle'
-		| 'ptr-drag-start'
-		| 'ptr-drag'
-		| 'ptr-predrop'
-		| 'ptr-drop'
-		| 'ptr-cancel'
-		| 'ptr-remove'
-		| 'kbd-drag-start'
-		| 'kbd-drag'
-		| 'kbd-drop'
-		| 'kbd-cancel' = $state('idle');
+		| 'ptr-drag-starting'
+		| 'ptr-dragging'
+		| 'ptr-drop-starting'
+		| 'ptr-dropping'
+		| 'ptr-canceling'
+		| 'ptr-removing'
+		| 'kbd-drag-starting'
+		| 'kbd-dragging'
+		| 'kbd-dropping'
+		| 'kbd-canceling' = $state('idle');
 	draggedItem: HTMLLIElement | null = $state(null);
 	targetItem: HTMLLIElement | null = $state(null);
 	focusedItem: HTMLLIElement | null = $state(null);

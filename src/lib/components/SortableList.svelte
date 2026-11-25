@@ -168,12 +168,12 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 
 	const isIdle = $derived(rootState.dragState === 'idle');
 	const isPointerDrag = $derived(rootState.dragState.startsWith('ptr'));
-	const isPointerStartingDrag = $derived(rootState.dragState === 'ptr-drag-start');
-	const isPointerDragging = $derived(rootState.dragState === 'ptr-drag');
+	const isPointerStartingDrag = $derived(rootState.dragState === 'ptr-drag-starting');
+	const isPointerDragging = $derived(rootState.dragState === 'ptr-dragging');
 	const isPointerStartingDragOrDragging = $derived(rootState.dragState.startsWith('ptr-drag'));
-	const isPointerPredropping = $derived(rootState.dragState === 'ptr-predrop');
+	const isPointerStartingDrop = $derived(rootState.dragState === 'ptr-drop-starting');
 	const isKeyboardDrag = $derived(rootState.dragState.startsWith('kbd'));
-	const isKeyboardDragging = $derived(rootState.dragState === 'kbd-drag');
+	const isKeyboardDragging = $derived(rootState.dragState === 'kbd-dragging');
 	const isKeyboardStartingDragOrDragging = $derived(rootState.dragState.startsWith('kbd-drag'));
 	let isDropping = false;
 	const isNested = $derived(!!rootState.parentRoot);
@@ -369,7 +369,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 			document.addEventListener('pointerup', cancelDelayedDrag, { signal });
 			// Cancel pending delayed drags that end without a `pointerup` (touch interrupted by the browser
 			// or the OS, capture lost on iOS when tapping without movement). Not canceling on those would
-			// start a drag for a pointer that is already gone and leave the item stuck in `ptr-drag-start`.
+			// start a drag for a pointer that is already gone and leave the item stuck in `ptr-drag-starting`.
 			document.addEventListener('pointercancel', cancelDelayedDrag, { signal });
 			document.addEventListener('lostpointercapture', cancelDelayedDrag, { signal });
 			delayTimeoutId = setTimeout(() => {
@@ -389,7 +389,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		scrollEventTarget = addScrollListener(scrollableAncestor, handleScroll);
 
 		await tick();
-		rootState.dragState = 'ptr-drag-start';
+		rootState.dragState = 'ptr-drag-starting';
 		crossList?.start(rootState, currItem);
 
 		ondragstart?.({
@@ -427,7 +427,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		if (pointerMoveRafId) return;
 
 		pointerMoveRafId = requestAnimationFrame(() => {
-			if (isPointerStartingDrag) rootState.dragState = 'ptr-drag';
+			if (isPointerStartingDrag) rootState.dragState = 'ptr-dragging';
 
 			if (!rootState.draggedItem) return;
 
@@ -561,7 +561,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 					scrollEventTarget = addScrollListener(scrollableAncestor, handleScroll);
 
 					await tick();
-					rootState.dragState = 'kbd-drag-start';
+					rootState.dragState = 'kbd-drag-starting';
 					crossList?.start(rootState, rootState.focusedItem);
 
 					ondragstart?.({
@@ -682,7 +682,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 					} else if (!crossList?.moveTarget(rootState, step)) return;
 
 					targetIndex = getIndex(rootState.targetItem!);
-					rootState.dragState = 'kbd-drag';
+					rootState.dragState = 'kbd-dragging';
 
 					await tick();
 					if (!rootState.targetItem) return;
@@ -774,7 +774,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 					}
 
 					targetIndex = getIndex(rootState.targetItem!);
-					rootState.dragState = 'kbd-drag';
+					rootState.dragState = 'kbd-dragging';
 
 					await tick();
 					ondrag?.({
@@ -875,16 +875,16 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 			await tick();
 			rootState.dragState =
 				!rootState.isWithinBounds && canRemoveOnDropOut
-					? 'ptr-remove'
+					? 'ptr-removing'
 					: _transition.duration > 0
-						? 'ptr-predrop'
-						: 'ptr-drop';
-			if (isPointerPredropping) {
+						? 'ptr-drop-starting'
+						: 'ptr-dropping';
+			if (isPointerStartingDrop) {
 				// Wait until the CSS transform in <SortableListItem> that
-				// depends on `ptr-predrop` has been set before continuing.
+				// depends on `ptr-drop-starting` has been set before continuing.
 				afterPaint(_transition.duration, async () => {
 					await tick();
-					rootState.dragState = 'ptr-drop';
+					rootState.dragState = 'ptr-dropping';
 				});
 			}
 		} else if (action === 'ptr-cancel') {
@@ -893,18 +893,18 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 			await tick();
 			rootState.targetItem = rootState.draggedItem;
 			rootState.isWithinBounds = true;
-			rootState.dragState = 'ptr-cancel';
+			rootState.dragState = 'ptr-canceling';
 		}
 
 		if (action === 'kbd-drop') {
 			await tick();
-			rootState.dragState = 'kbd-drop';
+			rootState.dragState = 'kbd-dropping';
 		} else if (action === 'kbd-cancel') {
 			// Release the peer list so the dragged item returns to its list.
 			if (crossList) crossList.targetList = null;
 			await tick();
 			rootState.targetItem = rootState.draggedItem;
-			rootState.dragState = 'kbd-cancel';
+			rootState.dragState = 'kbd-canceling';
 		}
 
 		const draggedIndex = getIndex(rootState.draggedItem);
@@ -912,7 +912,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 
 		if (action === 'ptr-drop') {
 			// Ensure finalizePointerAndKeyboardDrop() runs in the
-			// same frame as the `ptr-drop` state changes above.
+			// same frame as the `ptr-dropping` state changes above.
 			afterPaint(_transition.duration, () =>
 				finalizePointerAndKeyboardDrop(element, action, draggedIndex, targetIndex)
 			);

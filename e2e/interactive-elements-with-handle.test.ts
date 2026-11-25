@@ -72,7 +72,7 @@ test.describe('Sortable List - Interactive Items with Handle', () => {
 			await page.mouse.down();
 
 			// Wait for the drag operation to start by checking the drag state
-			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 			// Move the item down
 			await page.mouse.move(

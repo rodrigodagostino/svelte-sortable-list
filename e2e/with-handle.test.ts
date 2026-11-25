@@ -85,7 +85,7 @@ test.describe('Sortable List - With Handle', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the target position (center of List Item 3)
 		await page.mouse.move(
@@ -129,7 +129,7 @@ test.describe('Sortable List - With Handle', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the target position (center of List Item 4)
 		await page.mouse.move(
@@ -171,7 +171,7 @@ test.describe('Sortable List - With Handle', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Check cursor changes to grabbing during drag
 		await expect(draggedHandle).toHaveCSS('cursor', 'grabbing');
@@ -254,7 +254,7 @@ test.describe('Sortable List - With Handle', () => {
 			await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [dragFinger] });
 			await waitForFrames();
 		}
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 
 		// Verify the whole list blocks touch gestures while the drag is in progress
 		await expect(root).toHaveCSS('touch-action', 'none');

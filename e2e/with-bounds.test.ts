@@ -35,7 +35,7 @@ test.describe('Sortable List - With Bounds', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Try to drag way outside the list (left and up)
 		await page.mouse.move(

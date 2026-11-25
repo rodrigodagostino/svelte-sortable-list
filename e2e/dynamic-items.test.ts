@@ -79,7 +79,7 @@ test.describe('Sortable List - Dynamic Items', () => {
 		// Drag List Item 1 from its edge (not on the remover button) onto List Item 3
 		await page.mouse.move(draggedBox.x + 8, draggedBox.y + draggedBox.height / 2);
 		await page.mouse.down();
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 		await page.mouse.move(targetBox.x + 8, targetBox.y + targetBox.height / 2, { steps: 40 });
 		await page.mouse.up();
 

@@ -38,7 +38,7 @@ test.describe('Sortable List - Auto Scrolling Container Horizontal', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the right edge of the wrapper to trigger auto scroll
 		await page.mouse.move(
@@ -91,7 +91,7 @@ test.describe('Sortable List - Auto Scrolling Container Horizontal', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the left edge of the wrapper to trigger auto scroll
 		await page.mouse.move(

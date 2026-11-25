@@ -42,7 +42,7 @@ test.describe('Sortable List - Basic', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the target position (center of List Item 3)
 		await page.mouse.move(
@@ -84,7 +84,7 @@ test.describe('Sortable List - Basic', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the target position (center of List Item 4)
 		await page.mouse.move(
@@ -129,7 +129,7 @@ test.describe('Sortable List - Basic', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the target position (center of List Item 3)
 		await page.mouse.move(
@@ -138,14 +138,14 @@ test.describe('Sortable List - Basic', () => {
 			{ steps: 40 } // Smooth movement
 		);
 
-		// Wait for the dragged item to move by checking the drag state changes to ptr-drag
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+		// Wait for the dragged item to move by checking the drag state changes to ptr-dragging
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 
 		// Release the mouse to drop
 		await page.mouse.up();
 
-		// Wait for the drop to start by checking the drag state changes to ptr-drop
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drop');
+		// Wait for the drop to start by checking the drag state changes to ptr-dropping
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dropping');
 
 		// Wait for the drag operation to complete by checking the drag state returns to idle
 		await expect(draggedItem).toHaveAttribute('data-drag-state', 'idle');
@@ -184,7 +184,7 @@ test.describe('Sortable List - Basic', () => {
 		await page.mouse.down();
 
 		// Verify the placeholder element appears during drag
-		await expect(placeholder).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(placeholder).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 		await expect(placeholder).toBeVisible();
 
 		// Verify the placeholder item content has reduced opacity
@@ -331,7 +331,7 @@ test.describe('Sortable List - Basic', () => {
 		await page.keyboard.press('Space');
 
 		// Verify the placeholder element appears in the dragged item’s place
-		await expect(placeholder).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(placeholder).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 		await expect(placeholder).toBeVisible();
 
 		// Verify the placeholder item content has reduced opacity
@@ -399,20 +399,20 @@ test.describe('Sortable List - Basic', () => {
 		await page.keyboard.press('Space');
 
 		// Verify the drag state is active
-		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Move down twice
 		await page.keyboard.press('ArrowDown');
 		await page.keyboard.press('ArrowDown');
 
-		// Wait for the dragged item to move by checking the drag state changes to kbd-drag
-		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-drag');
+		// Wait for the dragged item to move by checking the drag state changes to kbd-dragging
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-dragging');
 
 		// Drop the item with Space key
 		await page.keyboard.press('Space');
 
-		// Wait for drop to start by checking the drag state changes to kbd-drop
-		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-drop');
+		// Wait for drop to start by checking the drag state changes to kbd-dropping
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-dropping');
 
 		// Wait for the drag operation to complete by checking the drag state returns to idle
 		await expect(focusedItem).toHaveAttribute('data-drag-state', 'idle');
@@ -445,8 +445,8 @@ test.describe('Sortable List - Basic', () => {
 		// Cancel the drag operation with the Escape key
 		await page.keyboard.press('Escape');
 
-		// Wait for cancel to start by checking the drag state changes to kbd-cancel
-		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-cancel');
+		// Wait for cancel to start by checking the drag state changes to kbd-canceling
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-canceling');
 
 		// Verify original order is maintained
 		const finalItems = await root.locator('.ssl-item .ssl-item-content__text').allTextContents();
@@ -481,7 +481,7 @@ test.describe('Sortable List - Basic', () => {
 			draggedBox.y + draggedBox.height / 2
 		);
 		await page.mouse.down();
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the target position (center of List Item 3)
 		await page.mouse.move(
@@ -489,13 +489,13 @@ test.describe('Sortable List - Basic', () => {
 			targetBox.y + targetBox.height / 2,
 			{ steps: 40 } // Smooth movement
 		);
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 
 		// Cancel the drag operation with the Escape key while the pointer is still down
 		await page.keyboard.press('Escape');
 
 		// Verify the cancelation goes through the pointer path, not the keyboard one
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-cancel');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-canceling');
 		await expect(draggedItem).toHaveAttribute('data-drag-state', 'idle');
 
 		// Release the mouse after the cancelation has settled
@@ -514,13 +514,13 @@ test.describe('Sortable List - Basic', () => {
 			draggedBox.y + draggedBox.height / 2
 		);
 		await page.mouse.down();
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 		await page.mouse.move(
 			targetBox.x + targetBox.width / 2,
 			targetBox.y + targetBox.height / 2,
 			{ steps: 40 } // Smooth movement
 		);
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 		await page.mouse.up();
 		await expect(draggedItem).toHaveAttribute('data-drag-state', 'idle');
 
@@ -623,7 +623,7 @@ test.describe('Sortable List - Basic', () => {
 		// Move down twice to reach the List Item 3 position
 		await page.keyboard.press('ArrowDown');
 		await page.keyboard.press('ArrowDown');
-		await expect(keyboardItem).toHaveAttribute('data-drag-state', 'kbd-drag');
+		await expect(keyboardItem).toHaveAttribute('data-drag-state', 'kbd-dragging');
 
 		// Find the item to drag with the mouse (List Item 4) and the target item (List Item 5)
 		const pointerItem = root.locator('[data-item-id="list-item-4"]:not(.ssl-placeholder)');
@@ -646,7 +646,7 @@ test.describe('Sortable List - Basic', () => {
 		await expect(keyboardItem).not.toBeFocused();
 
 		// Wait for the pointer drag to start on this same press by checking the drag state
-		await expect(pointerItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(pointerItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Get the bounding box of List Item 5 for a precise drop
 		const targetBox = await targetItem.boundingBox();
@@ -713,7 +713,7 @@ test.describe('Sortable List - Basic', () => {
 		await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [finger1] });
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 		await expect(draggedItem).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 10)');
 
 		// Press a second finger down on the page below the list and move it
@@ -729,7 +729,7 @@ test.describe('Sortable List - Basic', () => {
 		await waitForFrames();
 
 		// Verify the dragged item did not follow the second finger
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 		await expect(draggedItem).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 10)');
 
 		// Lift the second finger
@@ -737,7 +737,7 @@ test.describe('Sortable List - Basic', () => {
 		await waitForFrames();
 
 		// Verify the drag operation is still in progress
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 
 		// Move the first finger to the target position (center of List Item 3) in a few steps
 		const steps = 10;
@@ -790,7 +790,7 @@ test.describe('Sortable List - Basic', () => {
 			draggedBox.y + draggedBox.height / 2
 		);
 		await page.mouse.down();
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move the pointer down a little, without reaching the next item
 		await page.mouse.move(
@@ -798,7 +798,7 @@ test.describe('Sortable List - Basic', () => {
 			draggedBox.y + draggedBox.height / 2 + 20,
 			{ steps: 10 }
 		);
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 
 		// Verify the dragged item followed the pointer from its own position
 		const pointerDragBox = await draggedItem.boundingBox();
@@ -816,7 +816,7 @@ test.describe('Sortable List - Basic', () => {
 		await page.keyboard.press('ArrowDown');
 		await expect(draggedItem).toBeFocused();
 		await page.keyboard.press('Space');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Verify the lifted item stays over its own slot
 		const keyboardDragBox = await draggedItem.boundingBox();
@@ -850,7 +850,7 @@ test.describe('Sortable List - Basic', () => {
 		const pointerY = draggedBox.y + draggedBox.height / 2;
 		await page.mouse.move(pointerX, pointerY);
 		await page.mouse.down();
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Verify no probe was needed: fixed-positioned descendants resolve from the viewport
 		await expect(probe).toHaveCount(0);
@@ -868,7 +868,7 @@ test.describe('Sortable List - Basic', () => {
 		// Start the drag again from the center of the dragged item
 		await page.mouse.move(pointerX, pointerY);
 		await page.mouse.down();
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Verify the probe is now in place to measure the ancestor’s origin
 		await expect(probe).toHaveCount(1);

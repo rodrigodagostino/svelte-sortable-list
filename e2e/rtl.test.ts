@@ -36,7 +36,7 @@ test.describe('Sortable List - RTL', () => {
 		await page.keyboard.press('Space');
 
 		// Verify the drag state is active
-		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Move left twice to reach the List Item 3 position (RTL navigation)
 		await page.keyboard.press('ArrowLeft');
@@ -67,7 +67,7 @@ test.describe('Sortable List - RTL', () => {
 		await page.keyboard.press('Space');
 
 		// Verify the drag state is active
-		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Move left three times to reach the List Item 4 position (RTL navigation)
 		await page.keyboard.press('ArrowLeft');

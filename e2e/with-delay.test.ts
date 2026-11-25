@@ -326,7 +326,7 @@ test.describe('Sortable List - With Delay', () => {
 			);
 		const dragFinger = { ...finger1, id: 1 };
 		await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [dragFinger] });
-		await expect(firstItem).toHaveAttribute('data-drag-state', 'ptr-drag-start', {
+		await expect(firstItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting', {
 			timeout: 2000,
 		});
 

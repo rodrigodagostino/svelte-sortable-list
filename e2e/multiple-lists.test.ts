@@ -50,7 +50,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the target position (center of To Do Item 3)
 		await page.mouse.move(
@@ -122,7 +122,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move over the target position (center of Doing Item 2, in the peer list)
 		await page.mouse.move(
@@ -137,8 +137,8 @@ test.describe('Sortable List - Multiple Lists', () => {
 		await page.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + targetBox.height / 2);
 		await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
 
-		// Wait for the dragged item to move by checking the drag state changes to ptr-drag
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+		// Wait for the dragged item to move by checking the drag state changes to ptr-dragging
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 
 		// Verify the peer list shows a placeholder for the incoming item
 		const doingPlaceholder = doingList.locator('.ssl-placeholder');
@@ -211,7 +211,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 				draggedBox.y + draggedBox.height / 2
 			);
 			await page.mouse.down();
-			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 			await page.mouse.move(
 				targetBox.x + targetBox.width / 2,
 				targetBox.y + targetBox.height / 2,
@@ -252,7 +252,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 			draggedBox.y + draggedBox.height / 2
 		);
 		await page.mouse.down();
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move over the now empty «Doing» list
 		const doingBox = await doingList.boundingBox();
@@ -270,7 +270,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 		await page.mouse.move(doingBox.x + doingBox.width / 2, doingBox.y + doingBox.height / 2);
 		await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
 
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 
 		// Release the mouse to drop
 		await page.mouse.up();
@@ -329,7 +329,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 			draggedBox.y + draggedBox.height / 2
 		);
 		await page.mouse.down();
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move well below every list, outside the bounds of the entire group
 		await page.mouse.move(
@@ -386,7 +386,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 			draggedBox.y + draggedBox.height / 2
 		);
 		await page.mouse.down();
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move over the center of Doing Item 1 to target the «Doing» peer list
 		await page.mouse.move(
@@ -436,7 +436,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 
 		// Start dragging with the Space key
 		await page.keyboard.press('Space');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Verify the «To Do» list is flagged as the drag source, and «Doing» isn’t yet a target
 		await expect(toDoList).toHaveAttribute('data-is-source', 'true');
@@ -447,7 +447,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 
 		// Verify «Doing» is now flagged as the target, and shows a placeholder for the incoming item
 		await expect(doingList).toHaveAttribute('data-is-target', 'true');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-dragging');
 		await expect(doingList.locator('.ssl-placeholder')).toBeVisible();
 
 		// Drop the item with the Space key
@@ -540,7 +540,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 				draggedBox.y + draggedBox.height / 2
 			);
 			await page.mouse.down();
-			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 			await page.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + targetBox.height / 2, {
 				steps: 40,
 			});
@@ -601,7 +601,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 				draggedBox.y + draggedBox.height / 2
 			);
 			await page.mouse.down();
-			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 			await page.mouse.move(
 				targetBox.x + targetBox.width / 2,
 				targetBox.y + targetBox.height / 2,
@@ -632,12 +632,12 @@ test.describe('Sortable List - Multiple Lists', () => {
 
 		// Start dragging with the Space key
 		await page.keyboard.press('Space');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Move left once to reach the now empty «Doing» peer list
 		await page.keyboard.press('ArrowLeft');
 		await expect(doingList).toHaveAttribute('data-is-target', 'true');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-dragging');
 
 		// Verify the «Doing» list still occupies space and shows a placeholder for the incoming item
 		const doingBox = await doingList.boundingBox();
@@ -679,12 +679,12 @@ test.describe('Sortable List - Multiple Lists', () => {
 
 		// Start dragging with the Space key
 		await page.keyboard.press('Space');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Move right to target the «Doing» peer list
 		await page.keyboard.press('ArrowRight');
 		await expect(doingList).toHaveAttribute('data-is-target', 'true');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-dragging');
 
 		// Drop the item with the Space key
 		await page.keyboard.press('Space');
@@ -730,7 +730,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 			draggedBox.y + draggedBox.height / 2
 		);
 		await page.mouse.down();
-		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 		await page.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + targetBox.height / 2, {
 			steps: 40,
 		});
@@ -740,7 +740,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 		await page.mouse.up();
 
 		// Verify the drop transition is under way — still mid-flight, not yet idle
-		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drop');
+		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-dropping');
 
 		// Without waiting for the 320ms transition to finish, immediately start a new drag on
 		// the «Done» list — a peer that wasn’t involved in the first move
@@ -764,7 +764,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 		await expect(doingList.locator('[data-item-id="to-do-item-1"]')).toBeVisible();
 
 		// Verify the new drag on «Done» started normally
-		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Drop it back in place to leave the page in a clean state
 		await page.mouse.up();
@@ -784,13 +784,13 @@ test.describe('Sortable List - Multiple Lists', () => {
 		await page.keyboard.press('ArrowDown');
 		const draggedItem = page.locator('[data-item-id="to-do-item-1"]:not(.ssl-placeholder)');
 		await page.keyboard.press('Space');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 		await page.keyboard.press('ArrowRight');
 		await expect(doingList).toHaveAttribute('data-is-target', 'true');
 		await page.keyboard.press('Space');
 
 		// Verify the drop transition is under way — still mid-flight, not yet idle
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drop');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-dropping');
 
 		// Without waiting for the 320ms transition to finish, immediately focus the «Done» list —
 		// a peer that wasn’t involved in the first move. `interruptDropTransition()` runs on every
@@ -811,7 +811,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 		const doneDraggedItem = doneList.locator('[data-item-id="done-item-1"]:not(.ssl-placeholder)');
 		await expect(doneDraggedItem).toBeFocused();
 		await page.keyboard.press('Space');
-		await expect(doneDraggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(doneDraggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Drop it back in place to leave the page in a clean state
 		await page.keyboard.press('Space');
@@ -835,7 +835,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 
 		// Start dragging with the Space key and move right to target the «Doing» peer list
 		await page.keyboard.press('Space');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 		await page.keyboard.press('ArrowRight');
 		await expect(doingList).toHaveAttribute('data-is-target', 'true');
 
@@ -843,7 +843,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 		await page.keyboard.press('Space');
 
 		// Verify the drop transition is under way — still mid-flight, not yet idle
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drop');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-dropping');
 
 		// Without waiting for the 320ms transition to finish, press ArrowDown while the dropped item
 		// still has focus. This interrupts the transition, and the item crosses into «Doing» at once.
@@ -895,7 +895,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 		await page.mouse.move(draggedBox.x + 16, draggedBox.y + draggedBox.height / 2);
 		await page.mouse.down();
 		await page.mouse.move(draggedBox.x + 16, draggedBox.y + draggedBox.height, { steps: 10 });
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 		await expect(toDoList).toHaveAttribute('data-is-source', 'true');
 
 		// Focus the «Doing» root and select its first item (Doing Item 1)
@@ -911,7 +911,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 		await expect(peerItem).toHaveAttribute('data-drag-state', 'idle');
 		await expect(doingList).toHaveAttribute('data-is-source', 'false');
 		await expect(toDoList).toHaveAttribute('data-is-source', 'true');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 
 		// Move the mouse to the target position (To Do Item 3) and release it
 		await page.mouse.move(draggedBox.x + 16, targetBox.y + targetBox.height / 2, { steps: 40 });
@@ -963,7 +963,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 
 		// Move right — the axis perpendicular to a vertical list — to target the «Doing» peer list
 		await page.keyboard.press('ArrowRight');
-		await expect(keyboardItem).toHaveAttribute('data-drag-state', 'kbd-drag');
+		await expect(keyboardItem).toHaveAttribute('data-drag-state', 'kbd-dragging');
 		await expect(doingList).toHaveAttribute('data-is-target', 'true');
 
 		// Wait for Doing Item 1 to finish shifting down one slot (to the Doing Item 2 position) to make
@@ -993,7 +993,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 		await expect(doingList.locator('.ssl-placeholder[data-item-id="to-do-item-1"]')).toHaveCount(0);
 
 		// Wait for the pointer drag to start on this same press by checking the drag state
-		await expect(pointerItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(pointerItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Find the target item (Doing Item 3) and wait for it to settle back after the canceled hover
 		const targetItem = doingList.locator('[data-item-id="doing-item-3"]:not(.ssl-placeholder)');
@@ -1121,8 +1121,8 @@ test.describe('Sortable List - Multiple Lists', () => {
 		// Cancel the drag operation with the Escape key
 		await page.keyboard.press('Escape');
 
-		// Wait for cancel to start by checking the drag state changes to kbd-cancel
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-cancel');
+		// Wait for cancel to start by checking the drag state changes to kbd-canceling
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-canceling');
 
 		// Verify the «Doing» list was released right away, while the item is still returning home
 		expect(await doingList.getAttribute('data-is-target')).toBe('false');
@@ -1172,7 +1172,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the target position (left side of Doing Item 2, clear of the auto-scroll zone on
 		// narrow screens)
@@ -1211,7 +1211,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 		await toDoList.focus();
 		await page.keyboard.press('ArrowDown');
 		await page.keyboard.press('Space');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 		await page.keyboard.press('Escape');
 		await expect(draggedItem).toHaveAttribute('data-drag-state', 'idle');
 
@@ -1250,7 +1250,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 			draggedBox.y + draggedBox.height / 2
 		);
 		await page.mouse.down();
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move over the center of Doing Item 2, inside the locked peer list
 		await page.mouse.move(
@@ -1258,7 +1258,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 			hoveredBox.y + hoveredBox.height / 2,
 			{ steps: 40 } // Smooth movement
 		);
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-dragging');
 
 		// Give the list a couple of frames to react to the last pointer position
 		await page.evaluate(
@@ -1300,7 +1300,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 		const draggedItem = page.locator('[data-item-id="to-do-item-1"]:not(.ssl-placeholder)');
 		await expect(draggedItem).toBeFocused();
 		await page.keyboard.press('Space');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Move right and verify the disabled «Doing» list was skipped in favor of «Done»
 		await page.keyboard.press('ArrowRight');
@@ -1328,11 +1328,11 @@ test.describe('Sortable List - Multiple Lists', () => {
 		await page.keyboard.press('ArrowDown');
 		await expect(draggedItem).toBeFocused();
 		await page.keyboard.press('Space');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Move right and verify nothing happened
 		await page.keyboard.press('ArrowRight');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 		await expect(doingList).not.toHaveAttribute('data-is-target', 'true');
 		await expect(doneList).not.toHaveAttribute('data-is-target', 'true');
 		await expect(doingList.locator('.ssl-placeholder')).toHaveCount(0);

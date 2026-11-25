@@ -70,7 +70,7 @@ test.describe('Sortable List - Interactive Items', () => {
 			await page.mouse.down();
 
 			// Wait for the drag operation to start by checking the drag state
-			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 			// Move the item down
 			await page.mouse.move(
@@ -112,7 +112,7 @@ test.describe('Sortable List - Interactive Items', () => {
 			await page.mouse.down();
 
 			// Wait for the drag operation to start by checking the drag state
-			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 			// Verify the form elements retained their values
 			const draggedFormField = draggedItem
@@ -197,7 +197,7 @@ test.describe('Sortable List - Interactive Items', () => {
 		// Drag List Item 1 from its edge (not on the interactive element) onto List Item 3
 		await page.mouse.move(draggedBox.x + 8, draggedBox.y + draggedBox.height / 2);
 		await page.mouse.down();
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 		await page.mouse.move(targetBox.x + 8, targetBox.y + targetBox.height / 2, { steps: 40 });
 
 		// Release the mouse and, while the drop transition is still running, click into the
@@ -284,7 +284,7 @@ test.describe('Sortable List - Interactive Items', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start on this first press by checking the drag state
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Verify the press cleared the keyboard focus from the list
 		await expect(focusedItem).not.toBeFocused();
@@ -364,7 +364,7 @@ test.describe('Sortable List - Interactive Items', () => {
 		// Press the mouse down on the edge of List Item 3 (not on the interactive element)
 		await page.mouse.move(draggedBox.x + 8, draggedBox.y + draggedBox.height / 2);
 		await page.mouse.down();
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Verify the press took the focus away from the input in List Item 1
 		await expect(input).not.toBeFocused();
@@ -374,7 +374,7 @@ test.describe('Sortable List - Interactive Items', () => {
 		await page.keyboard.press('Tab');
 
 		// Verify the pointer drag survived, instead of being canceled through the keyboard path
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the target position (edge of List Item 5) and release the mouse to drop
 		await page.mouse.move(targetBox.x + 8, targetBox.y + targetBox.height / 2, { steps: 40 });
@@ -483,7 +483,7 @@ test.describe('Sortable List - Interactive Items', () => {
 			await page.mouse.down();
 
 			// Wait for the drag operation to start by checking the drag state
-			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+			await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 			// Verify the placeholder copy shows the current values, without competing ids or names
 			const placeholder = root.locator(`.ssl-placeholder[data-item-id="${itemId}"]`);

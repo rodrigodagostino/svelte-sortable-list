@@ -43,7 +43,7 @@ test.describe('Sortable List - With Wrapping', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem1).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the target position (center of List Item 7)
 		await page.mouse.move(
@@ -90,7 +90,7 @@ test.describe('Sortable List - With Wrapping', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem2).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move to the target position (center of List Item 8)
 		await page.mouse.move(

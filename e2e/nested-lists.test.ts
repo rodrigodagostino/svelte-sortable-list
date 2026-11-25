@@ -82,7 +82,7 @@ test.describe('Sortable List - Nested Lists', () => {
 		await page.mouse.down();
 
 		// Wait for the drag operation to start by checking the drag state
-		await expect(draggedList).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedList).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 
 		// Move over the target position. A single glide can outrun the per-frame pointer-move
 		// throttle in `handlePointerMove()`, so flush it with a rAF wait, then re-issue one
@@ -95,7 +95,7 @@ test.describe('Sortable List - Nested Lists', () => {
 		await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
 
 		// Verify the board shows a single placeholder for the dragged list
-		await expect(draggedList).toHaveAttribute('data-drag-state', 'ptr-drag');
+		await expect(draggedList).toHaveAttribute('data-drag-state', 'ptr-dragging');
 		await expect(board.locator('> .ssl-placeholder')).toHaveCount(1);
 
 		// Release the mouse to drop
@@ -137,7 +137,7 @@ test.describe('Sortable List - Nested Lists', () => {
 
 		// Start dragging with the Space key
 		await page.keyboard.press('Space');
-		await expect(draggedList).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedList).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Verify the announcement reads out a list rather than an item
 		const liveRegion = page.locator('.ssl-live-region').last();
@@ -145,7 +145,7 @@ test.describe('Sortable List - Nested Lists', () => {
 
 		// Move right — the main axis of a horizontal board — to target the «Doing» list
 		await page.keyboard.press('ArrowRight');
-		await expect(draggedList).toHaveAttribute('data-drag-state', 'kbd-drag');
+		await expect(draggedList).toHaveAttribute('data-drag-state', 'kbd-dragging');
 		await expect(liveRegion).toHaveText('You have moved the list from position 1 to position 2.');
 
 		// Drop the list with the Space key
@@ -195,7 +195,7 @@ test.describe('Sortable List - Nested Lists', () => {
 		await page.mouse.down();
 
 		// Verify the item took the gesture and its list stayed idle
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 		await expect(draggedItemList).toHaveAttribute('data-drag-state', 'idle');
 		await expect(board).toHaveAttribute('data-drag-state', 'idle');
 
@@ -265,7 +265,7 @@ test.describe('Sortable List - Nested Lists', () => {
 		await page.mouse.down();
 
 		// Verify the drag started this time
-		await expect(draggedList).toHaveAttribute('data-drag-state', 'ptr-drag-start');
+		await expect(draggedList).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
 		await page.mouse.up();
 	});
 
@@ -283,7 +283,7 @@ test.describe('Sortable List - Nested Lists', () => {
 		const draggedItem = toDoList.locator('[data-item-id="to-do-item-1"]:not(.ssl-placeholder)');
 		await expect(draggedItem).toBeFocused();
 		await page.keyboard.press('Space');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Get the handle bounding box to press the mouse down on it
 		const handleBox = await draggedItemList.locator('.ssl-handle').first().boundingBox();
@@ -295,7 +295,7 @@ test.describe('Sortable List - Nested Lists', () => {
 
 		// Verify the list refused the drag, and the item kept hold of the keyboard one
 		await expect(draggedItemList).toHaveAttribute('data-drag-state', 'idle');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 		await page.mouse.up();
 	});
 
@@ -324,7 +324,7 @@ test.describe('Sortable List - Nested Lists', () => {
 
 		// Start dragging with the Space key
 		await page.keyboard.press('Space');
-		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-start');
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Move left — the axis perpendicular to a vertical list — to target the «Doing» peer list,
 		// which now sits before «To Do»

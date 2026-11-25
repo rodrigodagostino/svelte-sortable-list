@@ -794,63 +794,63 @@ Use these CSS selectors to customize the appearance of list components:
 > [!IMPORTANT]
 > **Styling best practices**: To prevent conflicts with core styles and transitions, avoid applying transitions directly through the `.ssl-item` and `.ssl-placeholder` selectors. Instead, create a content wrapper element (like `.ssl-item-content`) as a child of `.ssl-item`. The placeholder element will automatically mirror the list item’s content and appearance.
 
-| Selector                                             | Description                                                                                                        |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `.ssl-root`                                          | List element inside `<SortableList.Root>`.                                                                         |
-| `.ssl-root[data-drag-state="idle"]`                  | List whose item is in default, inactive state.                                                                     |
-| `.ssl-root[data-drag-state="ptr-drag-start"]`        | List whose item is starting pointer drag.                                                                          |
-| `.ssl-root[data-drag-state="ptr-drag"]`              | List whose item is being dragged via pointer.                                                                      |
-| `.ssl-root[data-drag-state="ptr-predrop"]`           | List whose item is settling into dropped position.                                                                 |
-| `.ssl-root[data-drag-state="ptr-drop"]`              | List whose item is being dropped via pointer.                                                                      |
-| `.ssl-root[data-drag-state="ptr-cancel"]`            | List whose item’s pointer drag was canceled.                                                                       |
-| `.ssl-root[data-drag-state="ptr-remove"]`            | List whose item was dropped outside list boundaries via pointer (with `canRemoveOnDropOut` enabled).               |
-| `.ssl-root[data-drag-state="kbd-drag-start"]`        | List whose item is starting keyboard drag.                                                                         |
-| `.ssl-root[data-drag-state="kbd-drag"]`              | List whose item is being dragged via keyboard.                                                                     |
-| `.ssl-root[data-drag-state="kbd-drop"]`              | List whose item is being dropped via keyboard.                                                                     |
-| `.ssl-root[data-drag-state="kbd-cancel"]`            | List whose item’s keyboard drag was canceled.                                                                      |
-| `.ssl-root[aria-orientation="vertical"]`             | Vertically oriented list.                                                                                          |
-| `.ssl-root[aria-orientation="horizontal"]`           | Horizontally oriented list.                                                                                        |
-| `.ssl-root[data-has-locked-axis="true"]`             | List with movement restricted to main axis.                                                                        |
-| `.ssl-root[data-has-bounds="true"]`                  | List with boundary-constrained movement.                                                                           |
-| `.ssl-root[data-can-clear-on-drag-out="true"]`       | List that clears target item when dragged outside boundaries.                                                      |
-| `.ssl-root[data-can-remove-on-drop-out="true"]`      | List that removes items when dropped outside boundaries.                                                           |
-| `.ssl-root[data-is-group-dragging="true"]`           | List whose `group` has an item being dragged.                                                                      |
-| `.ssl-root[data-is-source="true"]`                   | List the dragged item came from (in a `group`).                                                                    |
-| `.ssl-root[data-is-target="true"]`                   | List currently targeted by an item dragged from a peer list (in a `group`).                                        |
-| `.ssl-root[data-is-nested="true"]`                   | List nested inside another list.                                                                                   |
-| `.ssl-root[data-is-locked="true"]`                   | List with dragging disabled for all items.                                                                         |
-| `.ssl-root[data-is-disabled="true"]`                 | List with dragging and interactivity disabled for all items.                                                       |
-| `.ssl-root[aria-disabled="true"]`                    | List with dragging and interactivity disabled for all items.                                                       |
-| `.ssl-item`                                          | Individual list item inside `<SortableList.Item>`.                                                                 |
-| `.ssl-item[data-drag-state="idle"]`                  | Item in default, inactive state.                                                                                   |
-| `.ssl-item[data-drag-state="ptr-drag-start"]`        | Item starting pointer drag.                                                                                        |
-| `.ssl-item[data-drag-state="ptr-drag"]`              | Item during pointer drag.                                                                                          |
-| `.ssl-item[data-drag-state="ptr-predrop"]`           | Item settling into its dropped position.                                                                           |
-| `.ssl-item[data-drag-state="ptr-drop"]`              | Item during pointer drop.                                                                                          |
-| `.ssl-item[data-drag-state="ptr-cancel"]`            | Item during canceled pointer drag.                                                                                 |
-| `.ssl-item[data-drag-state="ptr-remove"]`            | Item during pointer drop outside list boundaries (with `canRemoveOnDropOut` enabled).                              |
-| `.ssl-item[data-drag-state="kbd-drag-start"]`        | Item starting keyboard drag.                                                                                       |
-| `.ssl-item[data-drag-state="kbd-drag"]`              | Item during keyboard drag.                                                                                         |
-| `.ssl-item[data-drag-state="kbd-drop"]`              | Item during keyboard drop.                                                                                         |
-| `.ssl-item[data-drag-state="kbd-cancel"]`            | Item during keyboard canceled drag.                                                                                |
-| `.ssl-item[data-is-within-bounds="true"]`            | Item positioned within list boundaries.                                                                            |
-| `.ssl-item[data-is-within-bounds="false"]`           | Item positioned outside list boundaries.                                                                           |
-| `.ssl-item[data-is-locked="true"]`                   | Item that cannot be dragged.                                                                                       |
-| `.ssl-item[data-is-disabled="true"]`                 | Item that cannot be dragged or interacted with.                                                                    |
-| `.ssl-item[aria-disabled="true"]`                    | Item that cannot be dragged or interacted with.                                                                    |
-| `.ssl-placeholder`                                   | Placeholder marking the dragged item's vacated slot during a drag. In a target list, it marks the drop slot.       |
-| `.ssl-placeholder[data-drag-state="ptr-drag-start"]` | Placeholder present as a pointer drag starts.                                                                      |
-| `.ssl-placeholder[data-drag-state="ptr-drag"]`       | Placeholder present during a pointer drag.                                                                         |
-| `.ssl-placeholder[data-drag-state="ptr-predrop"]`    | Placeholder present while the dragged item settles into its dropped position.                                      |
-| `.ssl-placeholder[data-drag-state="ptr-drop"]`       | Placeholder present during a pointer drop.                                                                         |
-| `.ssl-placeholder[data-drag-state="ptr-cancel"]`     | Placeholder present during a canceled pointer drag.                                                                |
-| `.ssl-placeholder[data-drag-state="ptr-remove"]`     | Placeholder present while the dragged item is dropped outside list boundaries (with `canRemoveOnDropOut` enabled). |
-| `.ssl-placeholder[data-drag-state="kbd-drag-start"]` | Placeholder present as a keyboard drag starts.                                                                     |
-| `.ssl-placeholder[data-drag-state="kbd-drag"]`       | Placeholder present during a keyboard drag.                                                                        |
-| `.ssl-placeholder[data-drag-state="kbd-drop"]`       | Placeholder present during a keyboard drop.                                                                        |
-| `.ssl-placeholder[data-drag-state="kbd-cancel"]`     | Placeholder present during a canceled keyboard drag.                                                               |
-| `.ssl-handle`                                        | Handle element inside `<SortableList.Handle>`.                                                                     |
-| `.ssl-remover`                                       | Remove button element inside `<SortableList.Remover>`.                                                             |
+| Selector                                                | Description                                                                                                        |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `.ssl-root`                                             | List element inside `<SortableList.Root>`.                                                                         |
+| `.ssl-root[data-drag-state="idle"]`                     | List whose item is in default, inactive state.                                                                     |
+| `.ssl-root[data-drag-state="ptr-drag-starting"]`        | List whose item is starting pointer drag.                                                                          |
+| `.ssl-root[data-drag-state="ptr-dragging"]`             | List whose item is being dragged via pointer.                                                                      |
+| `.ssl-root[data-drag-state="ptr-drop-starting"]`        | List whose item is settling into dropped position.                                                                 |
+| `.ssl-root[data-drag-state="ptr-dropping"]`             | List whose item is being dropped via pointer.                                                                      |
+| `.ssl-root[data-drag-state="ptr-canceling"]`            | List whose item’s pointer drag was canceled.                                                                       |
+| `.ssl-root[data-drag-state="ptr-removing"]`             | List whose item was dropped outside list boundaries via pointer (with `canRemoveOnDropOut` enabled).               |
+| `.ssl-root[data-drag-state="kbd-drag-starting"]`        | List whose item is starting keyboard drag.                                                                         |
+| `.ssl-root[data-drag-state="kbd-dragging"]`             | List whose item is being dragged via keyboard.                                                                     |
+| `.ssl-root[data-drag-state="kbd-dropping"]`             | List whose item is being dropped via keyboard.                                                                     |
+| `.ssl-root[data-drag-state="kbd-canceling"]`            | List whose item’s keyboard drag was canceled.                                                                      |
+| `.ssl-root[aria-orientation="vertical"]`                | Vertically oriented list.                                                                                          |
+| `.ssl-root[aria-orientation="horizontal"]`              | Horizontally oriented list.                                                                                        |
+| `.ssl-root[data-has-locked-axis="true"]`                | List with movement restricted to main axis.                                                                        |
+| `.ssl-root[data-has-bounds="true"]`                     | List with boundary-constrained movement.                                                                           |
+| `.ssl-root[data-can-clear-on-drag-out="true"]`          | List that clears target item when dragged outside boundaries.                                                      |
+| `.ssl-root[data-can-remove-on-drop-out="true"]`         | List that removes items when dropped outside boundaries.                                                           |
+| `.ssl-root[data-is-group-dragging="true"]`              | List whose `group` has an item being dragged.                                                                      |
+| `.ssl-root[data-is-source="true"]`                      | List the dragged item came from (in a `group`).                                                                    |
+| `.ssl-root[data-is-target="true"]`                      | List currently targeted by an item dragged from a peer list (in a `group`).                                        |
+| `.ssl-root[data-is-nested="true"]`                      | List nested inside another list.                                                                                   |
+| `.ssl-root[data-is-locked="true"]`                      | List with dragging disabled for all items.                                                                         |
+| `.ssl-root[data-is-disabled="true"]`                    | List with dragging and interactivity disabled for all items.                                                       |
+| `.ssl-root[aria-disabled="true"]`                       | List with dragging and interactivity disabled for all items.                                                       |
+| `.ssl-item`                                             | Individual list item inside `<SortableList.Item>`.                                                                 |
+| `.ssl-item[data-drag-state="idle"]`                     | Item in default, inactive state.                                                                                   |
+| `.ssl-item[data-drag-state="ptr-drag-starting"]`        | Item starting pointer drag.                                                                                        |
+| `.ssl-item[data-drag-state="ptr-dragging"]`             | Item during pointer drag.                                                                                          |
+| `.ssl-item[data-drag-state="ptr-drop-starting"]`        | Item settling into its dropped position.                                                                           |
+| `.ssl-item[data-drag-state="ptr-dropping"]`             | Item during pointer drop.                                                                                          |
+| `.ssl-item[data-drag-state="ptr-canceling"]`            | Item during canceled pointer drag.                                                                                 |
+| `.ssl-item[data-drag-state="ptr-removing"]`             | Item during pointer drop outside list boundaries (with `canRemoveOnDropOut` enabled).                              |
+| `.ssl-item[data-drag-state="kbd-drag-starting"]`        | Item starting keyboard drag.                                                                                       |
+| `.ssl-item[data-drag-state="kbd-dragging"]`             | Item during keyboard drag.                                                                                         |
+| `.ssl-item[data-drag-state="kbd-dropping"]`             | Item during keyboard drop.                                                                                         |
+| `.ssl-item[data-drag-state="kbd-canceling"]`            | Item during keyboard canceled drag.                                                                                |
+| `.ssl-item[data-is-within-bounds="true"]`               | Item positioned within list boundaries.                                                                            |
+| `.ssl-item[data-is-within-bounds="false"]`              | Item positioned outside list boundaries.                                                                           |
+| `.ssl-item[data-is-locked="true"]`                      | Item that cannot be dragged.                                                                                       |
+| `.ssl-item[data-is-disabled="true"]`                    | Item that cannot be dragged or interacted with.                                                                    |
+| `.ssl-item[aria-disabled="true"]`                       | Item that cannot be dragged or interacted with.                                                                    |
+| `.ssl-placeholder`                                      | Placeholder marking the dragged item's vacated slot during a drag. In a target list, it marks the drop slot.       |
+| `.ssl-placeholder[data-drag-state="ptr-drag-starting"]` | Placeholder present as a pointer drag starts.                                                                      |
+| `.ssl-placeholder[data-drag-state="ptr-dragging"]`      | Placeholder present during a pointer drag.                                                                         |
+| `.ssl-placeholder[data-drag-state="ptr-drop-starting"]` | Placeholder present while the dragged item settles into its dropped position.                                      |
+| `.ssl-placeholder[data-drag-state="ptr-dropping"]`      | Placeholder present during a pointer drop.                                                                         |
+| `.ssl-placeholder[data-drag-state="ptr-canceling"]`     | Placeholder present during a canceled pointer drag.                                                                |
+| `.ssl-placeholder[data-drag-state="ptr-removing"]`      | Placeholder present while the dragged item is dropped outside list boundaries (with `canRemoveOnDropOut` enabled). |
+| `.ssl-placeholder[data-drag-state="kbd-drag-starting"]` | Placeholder present as a keyboard drag starts.                                                                     |
+| `.ssl-placeholder[data-drag-state="kbd-dragging"]`      | Placeholder present during a keyboard drag.                                                                        |
+| `.ssl-placeholder[data-drag-state="kbd-dropping"]`      | Placeholder present during a keyboard drop.                                                                        |
+| `.ssl-placeholder[data-drag-state="kbd-canceling"]`     | Placeholder present during a canceled keyboard drag.                                                               |
+| `.ssl-handle`                                           | Handle element inside `<SortableList.Handle>`.                                                                     |
+| `.ssl-remover`                                          | Remove button element inside `<SortableList.Remover>`.                                                             |
 
 > [!TIP]
 > **Advanced selector combinations**: Combine the available selectors to target specific states.
