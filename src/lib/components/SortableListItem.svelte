@@ -4,13 +4,14 @@
 Serves as an individual item within `<SortableList.Root>`. Holds the data and content for each list item, as well as the `<SortableList.Handle>` and `<SortableList.Remover>` components when needed.
 
 ### Props
-- `ref`: reference to the item element (HTMLLIElement). `[$bindable]`
+- `ref`: reference to the item element (HTMLLIElement). `[$bindable]` Default: `null`.
 - `id`: unique identifier for each item.
 - `index`: position of the item in the list.
-- `isLocked`: if `true`, will prevent the item from being dragged.
-- `isDisabled`: if `true`, will prevent the item from being dragged and change its appearance to dimmed.
-- `transitionIn`: animation played when the item is added to the list.
-- `transitionOut`: animation played when the item is removed from the list.
+- `isLocked`: if `true`, will prevent the item from being dragged. Default: `false`. The parent list can also lock the item.
+- `isDisabled`: if `true`, will prevent the item from being dragged and dim its appearance. Default: `false`. The parent list can also disable the item.
+- `transitionIn`: animation played when the item is added to the list. Default: the built-in `scaleFly` transition, using the list's orientation and transition duration.
+- `transitionOut`: animation played when the item is removed from the list. Default: the built-in `scaleFly` transition, using the list's orientation and transition duration.
+- `children`: content to be rendered inside the item. Default: no content.
 
 ### Usage
 ```svelte

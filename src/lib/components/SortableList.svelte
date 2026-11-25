@@ -5,23 +5,25 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 
 ### Props
 - `ref`: reference to the list element (HTMLUListElement). `[$bindable]`
-- `id`: unique identifier for the list.
-- `index`: position of the list in the group.
-- `gap`: separation between items (in pixels).
-- `direction`: orientation in which items will be arranged.
-- `delay`: time before the drag operation starts (in milliseconds). Can help prevent accidental dragging.
-- `transition`:
-		- `duration`: time the transitions for the items (dropping, translation, addition, removal) take to complete (in milliseconds). Assign it a value of `0` to remove animations.
-		- `easing`: mathematical function that describes the rate at which the transitioning value changes. It receives any of the values accepted by the CSS `transition-timing-function` property. Currently it only affects the dragged item drop transition.
-- `hasWrapping`: if `true`, items can wrap onto multiple lines.
-- `hasLockedAxis`: if `true`, prevents the dragged item from moving away from the main axis.
-- `hasBounds`: if `true`, items will only be draggable inside the list limits.
-- `canClearOnDragOut`: if `true`, the target item will be cleared when a the dragged item (by a pointing device) does not collide with any of the items in the list.
-- `canRemoveOnDropOut`: if `true`, items will be removed when dragged and dropped outside of the list bounds.
-- `isLocked`: if `true`, allows items to be focused, but prevents them from being dragged. Interactive elements inside will operate normally. When the list belongs to a `group`, it also stops receiving items from its peer lists.
-- `isDisabled`: if `true`, allows items to be focused, but prevents them from being dragged and change its appearance to dimmed. Interactive elements inside will be disabled. When the list belongs to a `group`, it also stops receiving items from its peer lists.
-- `modules`: opt-in features. Read once at mount.
-- `announcements`: announcements to be read out by the screen reader during drag and drop operations.
+- `id`: unique identifier for the list. Required with the cross-list module. Otherwise defaults to `undefined`.
+- `index`: position of the list in the group. Required with the cross-list module. Otherwise defaults to `undefined`.
+- `gap`: separation between items (in pixels). Default: `12`.
+- `direction`: orientation in which items will be arranged. Default: `vertical`.
+- `delay`: time before the drag operation starts (in milliseconds). Can help prevent accidental dragging. Default: `0`.
+- `transition`: controls the animation played when an item is dropped, translated, added and removed. Each omitted field uses its own default.
+  - `duration`: time the transitions for the items (dropping, translation, addition, removal) take to complete (in milliseconds). Assign it a value of `0` to remove animations. Default: `320`.
+  - `easing`: rate at which the item’s transition progresses over the duration. Accepts any value valid for the CSS `transition-timing-function` property. Currently it only affects the dragged item drop transition. Default: `cubic-bezier(0.2, 1, 0.1, 1)`.
+- `hasWrapping`: if `true`, items can wrap onto multiple lines. Default: `false`.
+- `hasLockedAxis`: if `true`, prevents the dragged item from moving away from the main axis. Default: `false`.
+- `hasBounds`: if `true`, items will only be draggable inside the list limits. Default: `false`.
+- `canClearOnDragOut`: if `true`, the target item will be cleared when the dragged item (by a pointing device) does not collide with any of the items in the list. Default: `false`.
+- `canRemoveOnDropOut`: if `true`, items will be removed when dragged and dropped outside of the list bounds. Default: `false`.
+- `isLocked`: if `true`, allows items to be focused, but prevents them from being dragged. Interactive elements inside will operate normally. When the list belongs to a `group`, it also stops receiving items from its peer lists. Default: `false`.
+- `isDisabled`: if `true`, allows items to be focused, but prevents them from being dragged and dims their appearance. Interactive elements inside will be disabled. When the list belongs to a `group`, it also stops receiving items from its peer lists. Default: `false`.
+- `modules`: opt-in features. Read once at mount. Default: no modules.
+- `announcements`: announcements to be read out by the screen reader during drag and drop operations. Default: built-in drag and drop announcements.
+- `children`: content to be rendered inside the list. Default: a message explaining how to add list items.
+- `aria-description`: accessible description of the list. Default: generated keyboard instructions when `aria-describedby` is omitted.
 
 ### Events
 - `onmounted`: the component is mounted.
