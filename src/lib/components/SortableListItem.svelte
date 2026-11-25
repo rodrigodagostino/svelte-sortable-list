@@ -558,7 +558,7 @@ Serves as an individual item within `<SortableList.Root>`. Holds the data and co
 
 <style>
 	.ssl-item {
-		margin: calc(var(--ssl-gap) / 2);
+		margin: calc(var(--ssl-gap, 12px) / 2);
 		position: relative;
 		list-style: none;
 		user-select: none;
@@ -601,12 +601,12 @@ Serves as an individual item within `<SortableList.Root>`. Holds the data and co
 		&[data-drag-state*='kbd'],
 		:global(.ssl-root[data-is-group-dragging='true']) > &[data-drag-state='idle'],
 		:global(.ssl-root:not([data-drag-state='idle'])) > &[data-drag-state='idle'] {
-			transition: transform var(--ssl-transition-duration);
+			transition: transform var(--ssl-transition-duration, 320ms);
 		}
 
 		&[data-drag-state='ptr-dropping'],
 		&[data-drag-state='ptr-canceling'] {
-			transition-timing-function: var(--ssl-transition-easing);
+			transition-timing-function: var(--ssl-transition-easing, cubic-bezier(0.2, 1, 0.1, 1));
 		}
 
 		&[data-drag-state*='ptr'] {

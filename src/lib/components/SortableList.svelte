@@ -1156,11 +1156,11 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 
 	.ssl-root {
 		display: flex;
-		flex-wrap: var(--ssl-wrap);
+		flex-wrap: var(--ssl-wrap, nowrap);
 		/* WCAG 2.5.5 minimum touch target size. */
 		min-height: var(--ssl-min-height, 44px);
 		padding-inline-start: 0;
-		margin: calc(var(--ssl-gap) / 2 * -1);
+		margin: calc(var(--ssl-gap, 12px) / 2 * -1);
 
 		/* Prevent touch gestures during a pointer drag. */
 		&[data-drag-state*='ptr'] {
@@ -1172,7 +1172,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 
 			&[data-can-remove-on-drop-out='true']
 				> :global(.ssl-item[data-drag-state*='ptr'][data-is-within-bounds='false']) {
-				margin: 0 calc(var(--ssl-gap) / 2);
+				margin: 0 calc(var(--ssl-gap, 12px) / 2);
 			}
 		}
 
@@ -1180,7 +1180,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 			flex-direction: row;
 
 			&[data-can-remove-on-drop-out='true'] > :global(.ssl-item[data-is-within-bounds='false']) {
-				margin: calc(var(--ssl-gap) / 2) 0;
+				margin: calc(var(--ssl-gap, 12px) / 2) 0;
 			}
 		}
 	}

@@ -137,9 +137,9 @@ Serves as a stand-in for the dragged item’s original position. Rendered by `<S
 
 	function getStyleMargin() {
 		if ((!rootState.isWithinBounds && rootState.props.canRemoveOnDropOut) || isSlotClosing()) {
-			return isVertical ? `0 calc(var(--ssl-gap) / 2)` : 'calc(var(--ssl-gap) / 2) 0';
+			return isVertical ? `0 calc(var(--ssl-gap, 12px) / 2)` : 'calc(var(--ssl-gap, 12px) / 2) 0';
 		}
-		return `calc(var(--ssl-gap) / 2)`;
+		return `calc(var(--ssl-gap, 12px) / 2)`;
 	}
 
 	function getStyleTransform() {
@@ -240,9 +240,9 @@ Serves as a stand-in for the dragged item’s original position. Rendered by `<S
 		list-style: none;
 		user-select: none;
 		transition:
-			width var(--ssl-transition-duration),
-			height var(--ssl-transition-duration),
-			margin var(--ssl-transition-duration),
-			transform var(--ssl-transition-duration);
+			width var(--ssl-transition-duration, 320ms),
+			height var(--ssl-transition-duration, 320ms),
+			margin var(--ssl-transition-duration, 320ms),
+			transform var(--ssl-transition-duration, 320ms);
 	}
 </style>
