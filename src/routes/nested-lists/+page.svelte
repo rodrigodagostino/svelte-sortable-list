@@ -16,9 +16,7 @@
 	);
 
 	onMount(() => {
-		layoutState.props = {
-			...defaultRootProps,
-		};
+		layoutState.props = { ...defaultRootProps };
 	});
 
 	function handleListsDragEnd(e: SortableList.RootEvents['ondragend']) {
