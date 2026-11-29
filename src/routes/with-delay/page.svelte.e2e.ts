@@ -1,6 +1,6 @@
-import test, { expect } from '@playwright/test';
-import { getDefaultItems } from '../src/routes/fixtures';
-import { sortItems } from '../src/lib/utils/exposed';
+import { test, expect } from '@playwright/test';
+import { sortItems } from '../../lib/utils/exposed.ts';
+import { getDefaultItems } from '../fixtures.ts';
 
 test.describe('Sortable List - With Delay', () => {
 	test.beforeEach(async ({ page }) => {

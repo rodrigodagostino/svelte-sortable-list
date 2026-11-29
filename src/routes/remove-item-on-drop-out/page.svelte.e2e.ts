@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { removeItem } from '../src/lib/utils/exposed.js';
-import { getVaryingItems } from '../src/routes/fixtures.js';
+import { removeItem } from '../../lib/utils/exposed.ts';
+import { getVaryingItems } from '../fixtures.ts';
 
 test.describe('Sortable List - Remove Item On Drop Out', () => {
 	test.beforeEach(async ({ page }) => {

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { getLockedItems } from '../src/routes/fixtures.js';
+import { getLockedItems } from '../fixtures.ts';
 
 test.describe('Sortable List - Locked List', () => {
 	test.beforeEach(async ({ page }) => {

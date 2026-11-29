@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { sortItems } from '../src/lib/utils/exposed.js';
+import { sortItems } from '../../lib/utils/exposed.ts';
 
 const listItemTexts: Record<string, string[]> = {
 	'to-do': ['To Do Item 1', 'To Do Item 2', 'To Do Item 3', 'To Do Item 4', 'To Do Item 5'],

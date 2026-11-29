@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { defaultRootProps } from '../src/routes/fixtures';
+import { defaultRootProps } from '../fixtures.ts';
 
 test.describe('Sortable List - With Bounds', () => {
 	test.beforeEach(async ({ page }) => {
@@ -47,8 +47,8 @@ test.describe('Sortable List - With Bounds', () => {
 		// The dragged item should be constrained by the left and top bounds
 		draggedBox = await draggedItem.boundingBox();
 		if (!draggedBox) throw new Error('Could not get ghost bounding box');
-		expect(rootBox.x + defaultRootProps.gap / 2).toEqual(draggedBox.x);
-		expect(rootBox.y + defaultRootProps.gap / 2).toEqual(draggedBox.y);
+		expect(rootBox.x + defaultRootProps.gap! / 2).toEqual(draggedBox.x);
+		expect(rootBox.y + defaultRootProps.gap! / 2).toEqual(draggedBox.y);
 
 		// Try to drag way outside the list (right and up)
 		await page.mouse.move(
@@ -60,10 +60,10 @@ test.describe('Sortable List - With Bounds', () => {
 		// The dragged item should be constrained by the right and top bounds
 		draggedBox = await draggedItem.boundingBox();
 		if (!draggedBox) throw new Error('Could not get ghost bounding box');
-		expect(rootBox.x + rootBox.width - defaultRootProps.gap / 2).toEqual(
+		expect(rootBox.x + rootBox.width - defaultRootProps.gap! / 2).toEqual(
 			draggedBox.x + draggedBox.width
 		);
-		expect(rootBox.y + defaultRootProps.gap / 2).toEqual(draggedBox.y);
+		expect(rootBox.y + defaultRootProps.gap! / 2).toEqual(draggedBox.y);
 
 		// Try to drag way outside the list (right and down)
 		await page.mouse.move(
@@ -75,10 +75,10 @@ test.describe('Sortable List - With Bounds', () => {
 		// The dragged item should be constrained by the right and bottom bounds
 		draggedBox = await draggedItem.boundingBox();
 		if (!draggedBox) throw new Error('Could not get ghost bounding box');
-		expect(rootBox.x + rootBox.width - defaultRootProps.gap / 2).toEqual(
+		expect(rootBox.x + rootBox.width - defaultRootProps.gap! / 2).toEqual(
 			draggedBox.x + draggedBox.width
 		);
-		expect(rootBox.y + rootBox.height - defaultRootProps.gap / 2).toEqual(
+		expect(rootBox.y + rootBox.height - defaultRootProps.gap! / 2).toEqual(
 			draggedBox.y + draggedBox.height
 		);
 
@@ -92,8 +92,8 @@ test.describe('Sortable List - With Bounds', () => {
 		// The dragged item should be constrained by the left and bottom bounds
 		draggedBox = await draggedItem.boundingBox();
 		if (!draggedBox) throw new Error('Could not get ghost bounding box');
-		expect(rootBox.x + defaultRootProps.gap / 2).toEqual(draggedBox.x);
-		expect(rootBox.y + rootBox.height - defaultRootProps.gap / 2).toEqual(
+		expect(rootBox.x + defaultRootProps.gap! / 2).toEqual(draggedBox.x);
+		expect(rootBox.y + rootBox.height - defaultRootProps.gap! / 2).toEqual(
 			draggedBox.y + draggedBox.height
 		);
 

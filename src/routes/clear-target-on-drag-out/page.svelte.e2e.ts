@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { getDefaultItems } from '../src/routes/fixtures.js';
+import { getDefaultItems } from '../fixtures.ts';
 
 test.describe('Sortable List - Clear Target On Drag Out', () => {
 	test.beforeEach(async ({ page }) => {

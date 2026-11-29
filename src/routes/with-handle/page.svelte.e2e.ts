@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { getDefaultItems } from '../src/routes/fixtures.js';
-import { sortItems } from '../src/lib/utils/exposed.js';
+import { sortItems } from '../../lib/utils/exposed.ts';
+import { getDefaultItems } from '../fixtures.ts';
 
 test.describe('Sortable List - With Handle', () => {
 	test.beforeEach(async ({ page }) => {

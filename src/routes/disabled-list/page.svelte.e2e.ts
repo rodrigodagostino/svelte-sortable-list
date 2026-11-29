@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { getDisabledItems } from '../src/routes/fixtures.js';
+import { getDisabledItems } from '../fixtures.ts';
 
 test.describe('Sortable List - Disabled List', () => {
 	test.beforeEach(async ({ page }) => {

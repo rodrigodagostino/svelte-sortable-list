@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { removeItem } from '../src/lib/utils/exposed.js';
-import { getDefaultItems } from '../src/routes/fixtures.js';
+import { removeItem } from '../../lib/utils/exposed.ts';
+import { getDefaultItems } from '../fixtures.ts';
 
 test.describe('Sortable List - Dynamic Items', () => {
 	test.beforeEach(async ({ page }) => {
