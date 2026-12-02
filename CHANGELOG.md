@@ -5,18 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.0.0-next.9] (2026-12-02)
+
+### Changed
+
+- [BREAKING] Rename `dragState` values for clarity.
+- Add fallback values to CSS custom properties.
+
+### Docs
+
+- Add default values to components and props documentation.
+- Change version number position in layout menu.
 
 ## [3.0.0-next.8] (2026-11-22)
-
-### BREAKING
-
-- Extract auto-scroll into opt-in `autoScroll()` module.
-- Extract cross-list into opt-in `crossList()` module.
 
 ### Added
 
 - Add opt-in modules contract.
+- [BREAKING] Extract auto-scroll into opt-in `autoScroll()` module.
+- [BREAKING] Extract cross-list into opt-in `crossList()` module.
 
 ### Test
 
@@ -28,11 +35,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.0.0-next.7] (2026-11-15)
 
-### BREAKING
-
-- Rename `SortableList.ItemHandle` to `SortableList.Handle`.
-- Rename `SortableList.ItemRemove` to `SortableList.Remover`.
-
 ### Added
 
 - Support nested lists.
@@ -41,6 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [BREAKING] Rename `SortableList.ItemHandle` to `SortableList.Handle`.
+- [BREAKING] Rename `SortableList.ItemRemove` to `SortableList.Remover`.
 - Rename `name` prop values for `SortableList.Icon`.
 
 ### Fixed
@@ -2010,7 +2014,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add a ghost element to represent the item being dragged and dropped.
 - Add base animations.
 
-[unreleased]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.0-next.8...HEAD
+[unreleased]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.0-next.9...HEAD
+[3.0.0-next.9]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.0-next.8...v3.0.0-next.9
 [3.0.0-next.8]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.0-next.7...v3.0.0-next.8
 [3.0.0-next.7]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.0-next.6...v3.0.0-next.7
 [3.0.0-next.6]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.0-next.5...v3.0.0-next.6
