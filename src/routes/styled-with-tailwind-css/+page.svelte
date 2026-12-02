@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { SortableList, removeItem, sortItems } from '$lib/index.js';
+	import { SortableList, removeItem, sortItems } from '#lib/index.js';
 	import { defaultRootProps, getDefaultItems } from '../fixtures.js';
 	import layoutState from '../states.svelte.js';
 	import '../../app.css';

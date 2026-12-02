@@ -1,4 +1,4 @@
-import type { SortableList } from '$lib/index.js';
+import type { SortableList } from '#lib/index.js';
 import { toKebabCase } from './utils.js';
 
 export const defaultRootProps: SortableList.RootProps = {

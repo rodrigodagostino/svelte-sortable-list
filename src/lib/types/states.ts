@@ -1,4 +1,4 @@
-import type { SortableListRootState as RootState } from '$lib/states/index.js';
+import type { SortableListRootState as RootState } from '#lib/states/index.js';
 import type { ItemRect } from './data-extraction.js';
 
 export interface RegistryList {

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { SortableList, insertItem, removeItem, sortItems } from '$lib/index.js';
-	import { autoScroll, crossList } from '$lib/modules/index.js';
+	import { SortableList, insertItem, removeItem, sortItems } from '#lib/index.js';
+	import { autoScroll, crossList } from '#lib/modules/index.js';
 	import { defaultRootProps, getDefaultLists } from '../fixtures.js';
 	import layoutState from '../states.svelte.js';
-	import '$lib/styles.css';
+	import '#lib/styles.css';
 
 	/**
 	 * Benchmark fixture driven by `benchmarking/run.mjs`. Tuned through the query string (read once, reload

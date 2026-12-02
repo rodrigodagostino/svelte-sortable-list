@@ -1,7 +1,7 @@
 import { getTranslateValues } from './styles.js';
 import { getItems, getPlaceholder } from './whereabouts.js';
-import type { SortableListRootState as RootState } from '$lib/states/index.js';
-import type { CrossListModule, ItemRect } from '$lib/types/index.js';
+import type { SortableListRootState as RootState } from '#lib/states/index.js';
+import type { CrossListModule, ItemRect } from '#lib/types/index.js';
 
 export function getIndex(element: HTMLUListElement | HTMLLIElement) {
 	return Number(element.dataset.listIndex ?? element.dataset.itemIndex);

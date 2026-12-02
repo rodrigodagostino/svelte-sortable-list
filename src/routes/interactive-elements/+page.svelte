@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { SortableList, removeItem, sortItems } from '$lib/index.js';
+	import { SortableList, removeItem, sortItems } from '#lib/index.js';
 	import { defaultRootProps, getInteractiveItems } from '../fixtures.js';
 	import layoutState from '../states.svelte.js';
-	import '$lib/styles.css';
+	import '#lib/styles.css';
 
 	let items = $state(getInteractiveItems());
 
@@ -90,8 +90,10 @@
 				{:else if item.type === 'a'}
 					<a
 						class="ssl-item-content__text"
-						href="https://github.com/rodrigodagostino/svelte-sortable-list">{item.text}</a
+						href="https://github.com/rodrigodagostino/svelte-sortable-list"
 					>
+						{item.text}
+					</a>
 				{/if}
 			</div>
 		</SortableList.Item>

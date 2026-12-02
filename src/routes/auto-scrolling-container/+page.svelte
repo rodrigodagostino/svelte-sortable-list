@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { SortableList, removeItem, sortItems } from '$lib/index.js';
-	import { autoScroll } from '$lib/modules/index.js';
+	import { SortableList, removeItem, sortItems } from '#lib/index.js';
+	import { autoScroll } from '#lib/modules/index.js';
 	import { defaultRootProps, getDefaultItems } from '../fixtures.js';
 	import layoutState from '../states.svelte.js';
-	import '$lib/styles.css';
+	import '#lib/styles.css';
 
 	/**
 	 * Configured through the query string for the E2E tests (read once at mount):

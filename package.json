@@ -53,6 +53,10 @@
 	"sideEffects": [
 		"**/*.css"
 	],
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts",
@@ -74,8 +78,8 @@
 		"@fontsource/jetbrains-mono": "5.3.0",
 		"@fontsource/rubik": "5.3.0",
 		"@playwright/test": "1.65.2",
-		"@sveltejs/adapter-auto": "7.0.1",
-		"@sveltejs/kit": "2.70.4",
+		"@sveltejs/adapter-auto": "8.0.1",
+		"@sveltejs/kit": "3.4.1",
 		"@sveltejs/package": "3.0.3",
 		"@sveltejs/vite-plugin-svelte": "7.3.2",
 		"@tailwindcss/postcss": "4.3.5",

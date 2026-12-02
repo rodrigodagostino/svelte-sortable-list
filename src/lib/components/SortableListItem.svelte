@@ -26,10 +26,10 @@ Serves as an individual item within `<SortableList.Root>`. Holds the data and co
 <script lang="ts">
 	import { onDestroy, tick, untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
-	import SortableListPlaceholder from '$lib/components/SortableListPlaceholder.svelte';
-	import { getSortableListRootState, setSortableListItemState } from '$lib/states/index.js';
-	import { scaleFly } from '$lib/transitions/index.js';
-	import type { SortableListItemProps as ItemProps } from '$lib/types/props.js';
+	import SortableListPlaceholder from '#lib/components/SortableListPlaceholder.svelte';
+	import { getSortableListRootState, setSortableListItemState } from '#lib/states/index.js';
+	import { scaleFly } from '#lib/transitions/index.js';
+	import type { SortableListItemProps as ItemProps } from '#lib/types/props.js';
 	import {
 		calculateTranslate,
 		calculateTranslateWithAlignment,
@@ -42,7 +42,7 @@ Serves as an individual item within `<SortableList.Root>`. Holds the data and co
 		isOrResidesInInteractiveElement,
 		keepWithinBounds,
 		toFixedPosition,
-	} from '$lib/utils/index.js';
+	} from '#lib/utils/index.js';
 
 	let {
 		ref = $bindable(null),

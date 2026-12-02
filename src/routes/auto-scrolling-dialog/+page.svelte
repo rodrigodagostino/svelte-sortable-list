@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { SortableList, removeItem, sortItems } from '$lib/index.js';
-	import { autoScroll } from '$lib/modules/index.js';
+	import { SortableList, removeItem, sortItems } from '#lib/index.js';
+	import { autoScroll } from '#lib/modules/index.js';
 	import { defaultRootProps, getDefaultItems } from '../fixtures.js';
 	import layoutState from '../states.svelte.js';
-	import '$lib/styles.css';
+	import '#lib/styles.css';
 
 	let dialogRef: HTMLDialogElement | undefined = $state();
 	let dialogInnerRef: HTMLDivElement | undefined = $state();

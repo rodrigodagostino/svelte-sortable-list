@@ -1,6 +1,6 @@
 import { getTranslateValues } from './styles.js';
-import type { SortableListRootState as RootState } from '$lib/states/index.js';
-import type { SortableListRootProps as RootProps } from '$lib/types/index.js';
+import type { SortableListRootState as RootState } from '#lib/states/index.js';
+import type { SortableListRootProps as RootProps } from '#lib/types/index.js';
 
 export const getClosestScrollableAncestor = (element: HTMLElement) => {
 	if (typeof document === 'undefined') return undefined;

@@ -18,8 +18,8 @@ Serves as an element that limits the draggable area of a list item to itself. In
 -->
 
 <script lang="ts">
-	import SortableListIcon from '$lib/components/SortableListIcon.svelte';
-	import type { SortableListHandleProps as HandleProps } from '$lib/types/props.js';
+	import SortableListIcon from '#lib/components/SortableListIcon.svelte';
+	import type { SortableListHandleProps as HandleProps } from '#lib/types/props.js';
 
 	let {
 		ref = $bindable(null),

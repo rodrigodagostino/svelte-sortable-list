@@ -1,4 +1,4 @@
-import type { CrossListModule } from '$lib/types/modules.js';
+import type { CrossListModule } from '#lib/types/modules.js';
 
 export function getDropAnimations(
 	draggedItem: HTMLElement,

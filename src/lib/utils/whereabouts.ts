@@ -1,4 +1,4 @@
-import type { ItemRect } from '$lib/types/data-extraction.js';
+import type { ItemRect } from '#lib/types/data-extraction.js';
 
 /**
  * Returns the items owned by `list`. Nested lists hold their own items,

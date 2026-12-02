@@ -49,13 +49,13 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 
 <script lang="ts">
 	import { onDestroy, onMount, tick, untrack } from 'svelte';
-	import SortableListPlaceholder from '$lib/components/SortableListPlaceholder.svelte';
-	import { setSortableListRootState, unsetSortableListRootState } from '$lib/states/index.js';
+	import SortableListPlaceholder from '#lib/components/SortableListPlaceholder.svelte';
+	import { setSortableListRootState, unsetSortableListRootState } from '#lib/states/index.js';
 	import type {
 		AutoScrollModule,
 		CrossListModule,
 		SortableListRootProps as RootProps,
-	} from '$lib/types/index.js';
+	} from '#lib/types/index.js';
 	import {
 		addScrollListener,
 		afterPaint,
@@ -89,7 +89,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		startPointerSession,
 		updateFixedOrigin,
 		updateScrollOffset,
-	} from '$lib/utils/index.js';
+	} from '#lib/utils/index.js';
 
 	let {
 		ref = $bindable(null),

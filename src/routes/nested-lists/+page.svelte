@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { SortableList, insertItem, removeItem, sortItems } from '$lib/index.js';
-	import { autoScroll, crossList } from '$lib/modules/index.js';
+	import { SortableList, insertItem, removeItem, sortItems } from '#lib/index.js';
+	import { autoScroll, crossList } from '#lib/modules/index.js';
 	import { defaultRootProps, getDefaultLists } from '../fixtures.js';
 	import layoutState from '../states.svelte.js';
-	import '$lib/styles.css';
-	import SortableListIcon from '$lib/components/SortableListIcon.svelte';
+	import '#lib/styles.css';
+	import SortableListIcon from '#lib/components/SortableListIcon.svelte';
 
 	let lists = $state(
 		getDefaultLists([

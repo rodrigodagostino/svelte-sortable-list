@@ -1,4 +1,4 @@
-import type { AutoScrollModule, AutoScrollOptions } from '$lib/types/modules.js';
+import type { AutoScrollModule, AutoScrollOptions } from '#lib/types/modules.js';
 
 type Direction = 'vertical' | 'horizontal';
 

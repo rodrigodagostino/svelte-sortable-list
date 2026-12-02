@@ -1,4 +1,4 @@
-import type { SortableListRootState as RootState } from '$lib/states/index.js';
+import type { SortableListRootState as RootState } from '#lib/states/index.js';
 import type { RegistryList, SourceList, TargetList } from './states.js';
 
 export interface AutoScrollOptions {

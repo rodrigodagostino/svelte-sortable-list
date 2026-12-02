@@ -3,7 +3,7 @@ import type {
 	SortableListRootProps as RootProps,
 	SortableListItemProps as ItemProps,
 	ItemRect,
-} from '$lib/types/index.js';
+} from '#lib/types/index.js';
 import { getContext, setContext } from 'svelte';
 
 export class SortableListRootState {

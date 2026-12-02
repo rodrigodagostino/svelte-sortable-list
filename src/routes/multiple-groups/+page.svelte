@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { SortableList, sortItems, removeItem, insertItem } from '$lib/index.js';
-	import { autoScroll, crossList } from '$lib/modules/index.js';
+	import { SortableList, sortItems, removeItem, insertItem } from '#lib/index.js';
+	import { autoScroll, crossList } from '#lib/modules/index.js';
 	import { defaultRootProps, getDefaultLists } from '../fixtures.js';
 	import layoutState from '../states.svelte.js';
-	import '$lib/styles.css';
+	import '#lib/styles.css';
 
 	let groups = $state([
 		{

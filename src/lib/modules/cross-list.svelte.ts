@@ -1,5 +1,5 @@
 import { tick } from 'svelte';
-import type { SortableListRootState as RootState } from '$lib/states/index.js';
+import type { SortableListRootState as RootState } from '#lib/states/index.js';
 import type {
 	CrossListModule,
 	CrossListOptions,
@@ -7,7 +7,7 @@ import type {
 	RegistryList,
 	SourceList,
 	TargetList,
-} from '$lib/types/index.js';
+} from '#lib/types/index.js';
 import {
 	areColliding,
 	getClosestItemRect,
@@ -21,7 +21,7 @@ import {
 	getTargetItemFields,
 	getVisibleRange,
 	isCenterCrossed,
-} from '$lib/utils/index.js';
+} from '#lib/utils/index.js';
 
 class Registry {
 	lists: Record<string, RegistryList[]> = $state.raw({});

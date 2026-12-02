@@ -18,9 +18,9 @@ Serves as a stand-in for the dragged item’s original position. Rendered by `<S
 	import { untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import { linear } from 'svelte/easing';
-	import { getSortableListRootState } from '$lib/states/index.js';
-	import { scaleFly } from '$lib/transitions/index.js';
-	import type { SortableListPlaceholderProps as PlaceholderProps } from '$lib/types/props.js';
+	import { getSortableListRootState } from '#lib/states/index.js';
+	import { scaleFly } from '#lib/transitions/index.js';
+	import type { SortableListPlaceholderProps as PlaceholderProps } from '#lib/types/props.js';
 	import {
 		calculateTranslate,
 		calculateTranslateWithAlignment,
@@ -28,7 +28,7 @@ Serves as a stand-in for the dragged item’s original position. Rendered by `<S
 		getItemRect,
 		isInSameRow,
 		preserveSelectedOptions,
-	} from '$lib/utils/index.js';
+	} from '#lib/utils/index.js';
 
 	let {
 		ref = $bindable(null),

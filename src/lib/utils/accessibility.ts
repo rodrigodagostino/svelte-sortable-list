@@ -1,7 +1,7 @@
 import type {
 	SortableListAnnouncements as Announcements,
 	SortableListRootProps as RootProps,
-} from '$lib/types/index.js';
+} from '#lib/types/index.js';
 
 export function restoreFocus(focusedElement: Element | null, crossingItemId: string | null) {
 	if (!focusedElement) return;
