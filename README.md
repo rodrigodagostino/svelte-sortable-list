@@ -61,6 +61,7 @@ A comprehensive package for creating accessible, sortable lists in Svelte applic
   - [Selectors](#selectors)
   - [Custom properties](#custom-properties)
   - [CSS frameworks](#css-frameworks)
+- [Migrating from v2](#migrating-from-v2)
 - [Motivation](#motivation)
 
 ---
@@ -912,6 +913,159 @@ Use your favorite CSS framework to style the SSL components.
 	{/each}
 </SortableList.Root>
 ```
+
+---
+
+## Migrating from v2
+
+v3 keeps the same compound components, the same props for the common cases and the same utilities, so most lists only need a couple of renames. The bigger changes are under the hood (the ghost element is gone) and in the opt-in features (auto-scrolling now has to be requested).
+
+**1. Rename the handle and remove components**
+
+| v2                          | v3                       |
+| --------------------------- | ------------------------ |
+| `<SortableList.ItemHandle>` | `<SortableList.Handle>`  |
+| `<SortableList.ItemRemove>` | `<SortableList.Remover>` |
+
+Their props are unchanged. `<SortableList.Remover>` now renders `type="button"` (so it no longer submits an enclosing `<form>`) and comes with a default `aria-label`.
+
+**2. Rename `hasBoundaries` to `hasBounds`**
+
+```diff
+- <SortableList.Root hasBoundaries>
++ <SortableList.Root hasBounds>
+```
+
+**3. Opt back into auto-scrolling**
+
+Auto-scrolling was always on in v2. In v3 it is an opt-in module, so it stays out of your bundle when you don’t need it. To keep the v2 behavior, pass `autoScroll()` to every list that should scroll its container while being dragged:
+
+```diff
+  <script lang="ts">
+	import { SortableList } from '@rodrigodagostino/svelte-sortable-list';
++ 	import { autoScroll } from '@rodrigodagostino/svelte-sortable-list/modules';
+  </script>
+
+- <SortableList.Root>
++ <SortableList.Root modules={[autoScroll()]}>
+```
+
+Keyboard drags keep scrolling the target item into view with or without the module. See [Modules](#modules) for the `speed`, `threshold` and `margin` options.
+
+**4. Rename `isBetweenBounds` to `isWithinBounds` in your event handlers**
+
+```diff
+  function handleDrop(e: SortableList.RootEvents['ondrop']) {
+- 	const { draggedItemIndex, isBetweenBounds, canRemoveOnDropOut } = e;
+- 	if (!isBetweenBounds && canRemoveOnDropOut) items = removeItem(items, draggedItemIndex);
++ 	const { draggedItemIndex, isWithinBounds, canRemoveOnDropOut } = e;
++ 	if (!isWithinBounds && canRemoveOnDropOut) items = removeItem(items, draggedItemIndex);
+  }
+```
+
+The event objects also gained fields, none of which you have to use:
+
+- Every event now carries `sourceList`, `sourceListId` and `sourceListIndex`.
+- `ondrag`, `ondrop` and `ondragend` carry `targetList`, `targetListId` and `targetListIndex` (relevant to [multiple lists](#utilities) only).
+- `ondrop` now carries `isCanceled` too, just like `ondragend`.
+- `ondrag` fires once per animation frame while the pointer moves (and once per key press), instead of every few hundred milliseconds. Keep any expensive work in it cheap, or move it to `ondragend`.
+
+**5. Update custom `announcements` to take a single object**
+
+Each announcement function now receives one context object instead of positional arguments, which also gives it access to the source and target lists and to `draggedItemType` (`'item'` or `'list'`, for [nested lists](#nested-lists)):
+
+```diff
+  const announcements: SortableList.RootProps['announcements'] = {
+- 	lifted: (draggedItem, draggedItemIndex) => `…`,
+- 	dragged: (draggedItem, draggedItemIndex, targetItem, targetItemIndex) => `…`,
+- 	dropped: (draggedItem, draggedItemIndex, targetItem, targetItemIndex) => `…`,
+- 	canceled: (draggedItem, draggedItemIndex) => `…`,
++ 	lifted: ({ draggedItem, draggedItemIndex }) => `…`,
++ 	dragged: ({ draggedItem, draggedItemIndex, targetItem, targetItemIndex }) => `…`,
++ 	dropped: ({ draggedItem, draggedItemIndex, targetItem, targetItemIndex }) => `…`,
++ 	canceled: ({ draggedItem, draggedItemIndex }) => `…`,
+  };
+```
+
+See [Screen reader announcements customization](#screen-reader-announcements-customization) for the full list of fields.
+
+**6. Update your styles: the ghost is gone**
+
+In v2, a `.ssl-ghost` element followed the pointer while the original item stayed in the list, faded. In v3, the dragged `.ssl-item` itself moves (with `position: fixed`), and a `.ssl-placeholder` element takes its slot in the list. The placeholder mirrors the item’s content, so most styles carry over.
+
+| v2                                                   | v3                                                            |
+| ---------------------------------------------------- | ------------------------------------------------------------- |
+| `.ssl-ghost`                                         | `.ssl-item[data-drag-state*="ptr"]` (the dragged item itself) |
+| `.ssl-ghost[data-ghost-state="…"]`                   | `.ssl-item[data-drag-state="…"]` (see the values below)       |
+| `.ssl-ghost[data-can-remove-on-drop-out="true"]`     | `.ssl-root[data-can-remove-on-drop-out="true"]`               |
+| `.ssl-item[data-is-ghost="true"]`                    | `.ssl-item[data-drag-state*="ptr"]`                           |
+| `.ssl-item[data-is-ghost="false"][data-drag-state…]` | `.ssl-placeholder` (the slot left behind)                     |
+| `.ssl-item[data-is-between-bounds="…"]`              | `.ssl-item[data-is-within-bounds="…"]`                        |
+| `.ssl-root[data-has-boundaries="true"]`              | `.ssl-root[data-has-bounds="true"]`                           |
+| `.ssl-item-handle`                                   | `.ssl-handle`                                                 |
+| `.ssl-item-remove`                                   | `.ssl-remover`                                                |
+
+The `data-drag-state` values were renamed to read as ongoing states, and the ghost-only states moved onto the item (as well as onto `.ssl-root` and `.ssl-placeholder`, which now expose them too):
+
+| v2                                   | v3                  |
+| ------------------------------------ | ------------------- |
+| `ptr-drag-start`                     | `ptr-drag-starting` |
+| `ptr-drag`                           | `ptr-dragging`      |
+| `ptr-predrop` (on `.ssl-ghost` only) | `ptr-drop-starting` |
+| `ptr-drop`                           | `ptr-dropping`      |
+| `ptr-cancel`                         | `ptr-canceling`     |
+| `ptr-remove` (on `.ssl-ghost` only)  | `ptr-removing`      |
+| `kbd-drag-start`                     | `kbd-drag-starting` |
+| `kbd-drag`                           | `kbd-dragging`      |
+| `kbd-drop`                           | `kbd-dropping`      |
+| `kbd-cancel`                         | `kbd-canceling`     |
+
+Substring selectors such as `[data-drag-state*="ptr-drag"]` or `[data-drag-state*="kbd-drag"]` keep matching both the starting and the ongoing state, so they don’t need to change.
+
+For example, the remove-on-drop-out highlight becomes:
+
+```diff
+- .ssl-ghost[data-can-remove-on-drop-out='true']
+- 	.ssl-item[data-is-between-bounds='false']
+- 	.ssl-item-content {
++ .ssl-root[data-can-remove-on-drop-out='true']
++ 	.ssl-item[data-is-within-bounds='false']
++ 	.ssl-item-content {
+	background-color: var(--ssl-rose-300);
+  }
+```
+
+And with Tailwind CSS, the faded slot moves from the item to the placeholder:
+
+```diff
+  <SortableList.Root
+- 	class="…"
++ 	class="… [&_.ssl-placeholder]:opacity-0"
+  >
+	<SortableList.Item {...item} {index} class="group …">
+		<div
+- 			class="… group-[[data-is-ghost='false']:hover]:bg-indigo-600 group-[[data-is-ghost='false'][data-drag-state*='ptr']]:opacity-0"
++ 			class="… group-data-[drag-state='idle']:hover:bg-indigo-600"
+		>
+```
+
+Two side effects of the dragged item staying in place:
+
+- During a drag, the list holds an extra `<li class="ssl-placeholder">`. Selectors like `:nth-child()` or `:last-child`, and scripts that count the list’s `<li>` elements, see it too.
+- An ancestor that creates a stacking context (`transform`, `filter`, `opacity` below `1`…) keeps the dragged item from rendering above content outside of it. See [Limitations](#limitations).
+
+**7. Check your keyboard instructions**
+
+Arrow keys now follow the list’s orientation: in a vertical list only `Up Arrow` and `Down Arrow` move through (and drag) items, and in a horizontal list only `Left Arrow` and `Right Arrow` do. The cross-axis keys move between [grouped lists](#modules) instead. The default `aria-description` already reflects this; if you provide your own, update it accordingly.
+
+**8. Enjoy what’s new**
+
+None of these require changes, but they may replace workarounds you had in place:
+
+- Dragging items between lists, with the [`crossList()` module](#modules) and the `insertItem()` utility.
+- [Nested lists](#nested-lists).
+- `<SortableList.Icon>`, along with the `SortableList.IconProps` type.
+- Fallback values on the CSS custom properties used by the default styles.
 
 ---
 
