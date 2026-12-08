@@ -319,7 +319,7 @@ test.describe('Sortable List - Basic', () => {
 		await page.keyboard.press('ArrowDown');
 
 		// Verify the dragged item has the correct outline
-		await expect(draggedItem).toHaveCSS('outline', 'rgb(57, 58, 73) solid 2px');
+		await expect(draggedItem).toHaveCSS('outline', '2px solid rgb(57, 58, 73)');
 
 		// Verify the dragged item content has no outer box-shadow
 		await expect(draggedItemContent).toHaveCSS(
@@ -381,7 +381,7 @@ test.describe('Sortable List - Basic', () => {
 		await expect(draggedItem).toBeFocused();
 
 		// Verify the dragged item has the correct outline
-		await expect(draggedItem).toHaveCSS('outline', 'rgb(57, 58, 73) solid 2px');
+		await expect(draggedItem).toHaveCSS('outline', '2px solid rgb(57, 58, 73)');
 	});
 
 	test('should switch through drag states when dragging using keyboard', async ({ page }) => {
