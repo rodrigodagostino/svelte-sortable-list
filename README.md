@@ -21,7 +21,7 @@ A comprehensive package for creating accessible, sortable lists in Svelte applic
 
 <div align="center">
 
-<img width="600" src="https://raw.githubusercontent.com/rodrigodagostino/svelte-sortable-list/master/static/preview.gif?raw=true" alt="Svelte Sortable List preview" />
+<img src="https://raw.githubusercontent.com/rodrigodagostino/svelte-sortable-list/master/static/preview.gif?raw=true" alt="Svelte Sortable List preview" />
 
 </div>
 
