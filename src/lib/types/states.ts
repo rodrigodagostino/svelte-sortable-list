@@ -1,26 +1,24 @@
+import type { SortableListRootState as RootState } from '#lib/states/index.js';
 import type { ItemRect } from './data-extraction.js';
-import type { SortableListRootProps as RootProps } from './props.js';
 
-export interface SortableListRootStateContext {
-	props: RootProps;
-	dragState:
-		| 'idle'
-		| 'ptr-drag-start'
-		| 'ptr-drag'
-		| 'ptr-drop'
-		| 'ptr-cancel'
-		| 'kbd-drag-start'
-		| 'kbd-drag'
-		| 'kbd-drop'
-		| 'kbd-cancel';
-	ghostState: 'idle' | 'ptr-drag-start' | 'ptr-drag' | 'ptr-predrop' | 'ptr-drop' | 'ptr-remove';
-	draggedItem: HTMLLIElement | null;
+export interface RegistryList {
+	ref: HTMLUListElement;
+	group: string;
+	state: RootState;
+	id: string | null;
+	index: number | null;
+}
+
+export interface SourceList extends RegistryList {
+	draggedItem: HTMLLIElement;
+	draggedItemId: string | null;
+	draggedItemIndex: number | null;
+}
+
+export interface TargetList extends RegistryList {
 	targetItem: HTMLLIElement | null;
-	focusedItem: HTMLLIElement | null;
-	itemRects: ItemRect[] | null;
-	pointer: { x: number; y: number } | null;
-	pointerOrigin: { x: number; y: number } | null;
-	isBetweenBounds: boolean;
-	scrollOffset: { left: number; top: number };
-	isRTL: boolean;
+	targetItemId: string | null;
+	targetItemIndex: number | null;
+	targetItemRect: ItemRect | null;
+	placeholderRect: ItemRect | null;
 }

@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { SortableList, removeItem, sortItems } from '$lib/index.js';
-	import { scaleFly } from '$lib/transitions/index.js';
+	import { SortableList, removeItem, scaleFly, sortItems } from '#lib/index.js';
 	import { defaultRootProps, getDefaultItems } from '../fixtures.js';
 	import layoutState from '../states.svelte.js';
 	import { toKebabCase } from '../utils.js';
-	import '$lib/styles.css';
+	import '#lib/styles.css';
 
 	let items = $state(getDefaultItems(5));
 
@@ -14,8 +13,8 @@
 	});
 
 	function handleDrop(e: SortableList.RootEvents['ondrop']) {
-		const { draggedItemIndex, isBetweenBounds, canRemoveOnDropOut } = e;
-		if (!isBetweenBounds && canRemoveOnDropOut) items = removeItem(items, draggedItemIndex);
+		const { draggedItemIndex, isWithinBounds, canRemoveOnDropOut } = e;
+		if (!isWithinBounds && canRemoveOnDropOut) items = removeItem(items, draggedItemIndex);
 	}
 
 	function handleDragEnd(e: SortableList.RootEvents['ondragend']) {
@@ -62,7 +61,7 @@
 		>
 			<div class="ssl-item-content">
 				<span class="ssl-item-content__text">{item.text}</span>
-				<SortableList.ItemRemove onclick={handleRemoveClick} />
+				<SortableList.Remover onclick={handleRemoveClick} />
 			</div>
 		</SortableList.Item>
 	{/each}

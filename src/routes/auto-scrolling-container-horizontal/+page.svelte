@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { SortableList, removeItem, sortItems } from '$lib/index.js';
+	import { SortableList, removeItem, sortItems } from '#lib/index.js';
+	import { autoScroll } from '#lib/modules/index.js';
 	import { defaultRootProps, getDefaultItems } from '../fixtures.js';
 	import layoutState from '../states.svelte.js';
-	import '$lib/styles.css';
+	import '#lib/styles.css';
 
 	let items = $state(getDefaultItems(100));
 
@@ -15,8 +16,8 @@
 	});
 
 	function handleDrop(e: SortableList.RootEvents['ondrop']) {
-		const { draggedItemIndex, isBetweenBounds, canRemoveOnDropOut } = e;
-		if (!isBetweenBounds && canRemoveOnDropOut) items = removeItem(items, draggedItemIndex);
+		const { draggedItemIndex, isWithinBounds, canRemoveOnDropOut } = e;
+		if (!isWithinBounds && canRemoveOnDropOut) items = removeItem(items, draggedItemIndex);
 	}
 
 	function handleDragEnd(e: SortableList.RootEvents['ondragend']) {
@@ -31,7 +32,12 @@
 </svelte:head>
 
 <div class="wrapper direction-{layoutState.props.direction}">
-	<SortableList.Root {...layoutState.props} ondrop={handleDrop} ondragend={handleDragEnd}>
+	<SortableList.Root
+		{...layoutState.props}
+		modules={[autoScroll()]}
+		ondrop={handleDrop}
+		ondragend={handleDragEnd}
+	>
 		{#each items as item, index (item.id)}
 			<SortableList.Item id={item.id} {index}>
 				<div class="ssl-item-content">

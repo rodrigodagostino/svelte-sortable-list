@@ -1,12 +1,10 @@
-import type { ItemRect } from '$lib/types/index.js';
-import { getTranslateValues } from './index.js';
+import { getTranslateValues } from './styles.js';
+import { getItems, getPlaceholder } from './whereabouts.js';
+import type { SortableListRootState as RootState } from '#lib/states/index.js';
+import type { CrossListModule, ItemRect } from '#lib/types/index.js';
 
-export function getId(element: HTMLLIElement): string {
-	return String(element.dataset.itemId);
-}
-
-export function getIndex(element: HTMLLIElement): number {
-	return Number(element.dataset.itemIndex);
+export function getIndex(element: HTMLUListElement | HTMLLIElement) {
+	return Number(element.dataset.listIndex ?? element.dataset.itemIndex);
 }
 
 export function getItemRect(item: HTMLLIElement): ItemRect {
@@ -25,13 +23,131 @@ export function getItemRect(item: HTMLLIElement): ItemRect {
 		left: left - (itemTranslate?.x || 0),
 		id: item.dataset.itemId!,
 		index: Number(item.dataset.itemIndex),
+		ref: item,
 	};
 }
 
 export function getItemRects(list: HTMLUListElement): ItemRect[] {
-	return Array.from(list.querySelectorAll<HTMLLIElement>('.ssl-item')).map((item) =>
-		getItemRect(item)
-	);
+	return Array.from(getItems(list)).map((item) => getItemRect(item));
+}
+
+export function getItemRectWithOffset(
+	itemRect: DOMRect,
+	scrollOffset: RootState['scrollOffset']
+): DOMRect {
+	return scrollOffset?.left || scrollOffset?.top
+		? new DOMRect(
+				itemRect.x + scrollOffset.left,
+				itemRect.y + scrollOffset.top,
+				itemRect.width,
+				itemRect.height
+			)
+		: itemRect;
+}
+
+export function getTargetItemFields(item: HTMLLIElement | null) {
+	const list = item?.parentElement as HTMLUListElement | null;
+	const placeholder = list ? getPlaceholder(list) : null;
+	return {
+		targetItem: item,
+		targetItemId: !item || item.classList.contains('ssl-placeholder') ? null : item.id,
+		targetItemIndex: item ? getIndex(item) : null,
+		targetItemRect: item ? getItemRect(item) : null,
+		placeholderRect: placeholder ? getItemRect(placeholder) : null,
+	};
+}
+
+export function getPeerTargetFields(crossList: CrossListModule | undefined, state: RootState) {
+	if (!crossList?.targetList || crossList.sourceList?.state !== state)
+		return {
+			targetList: null,
+			targetListId: null,
+			targetListIndex: null,
+		};
+
+	const targetList = crossList.targetList;
+	const { targetItem, targetItemId, targetItemIndex } = targetList;
+
+	return {
+		targetList: targetList.ref ?? null,
+		targetListId: targetList.id ?? null,
+		targetListIndex: targetList.index ?? null,
+		targetItem,
+		targetItemId,
+		targetItemIndex,
+	};
+}
+
+/**
+ * Returns the origin used by `position: fixed` descendants of `ref`. This is usually the viewport
+ * origin (0, 0), unless an ancestor establishes a containing block for fixed elements.
+ * https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Display/Containing_block
+ */
+const fixedOriginProbes = new WeakMap<HTMLUListElement, HTMLElement>();
+const FIXED_ORIGIN_PROBE_CLASS = 'ssl-fixed-origin-probe';
+const FIXED_CONTAINING_BLOCK_PROPERTIES = [
+	'transform',
+	'translate',
+	'rotate',
+	'scale',
+	'perspective',
+	'filter',
+	'backdropFilter',
+] as const;
+const FIXED_CONTAINING_BLOCK_CONTAIN_REGEX = /\b(?:paint|layout|strict|content)\b/;
+const FIXED_CONTAINING_BLOCK_WILL_CHANGE_REGEX =
+	/\b(?:transform|translate|rotate|scale|perspective|filter|backdrop-filter|contain)\b/;
+
+function hasFixedContainingBlock(ref: HTMLElement) {
+	for (let element: HTMLElement | null = ref; element; element = element.parentElement) {
+		const style = window.getComputedStyle(element);
+		if (
+			FIXED_CONTAINING_BLOCK_PROPERTIES.some((property) => style[property] !== 'none') ||
+			FIXED_CONTAINING_BLOCK_CONTAIN_REGEX.test(style.contain) ||
+			FIXED_CONTAINING_BLOCK_WILL_CHANGE_REGEX.test(style.willChange) ||
+			style.contentVisibility === 'auto' ||
+			style.contentVisibility === 'hidden'
+		)
+			return true;
+	}
+
+	return false;
+}
+
+function measureFixedOrigin(ref: HTMLUListElement): { x: number; y: number } {
+	let probe = fixedOriginProbes.get(ref);
+	if (!probe?.isConnected) {
+		probe = document.createElement('div');
+		probe.className = FIXED_ORIGIN_PROBE_CLASS;
+		probe.setAttribute('aria-hidden', 'true');
+		probe.style.cssText =
+			'position: fixed; left: 0; top: 0; width: 0; height: 0; padding: 0; margin: 0; border: 0; visibility: hidden; pointer-events: none';
+		ref.appendChild(probe);
+		fixedOriginProbes.set(ref, probe);
+	}
+	const { x, y } = probe.getBoundingClientRect();
+
+	return { x, y };
+}
+
+export function getFixedOrigin(ref: HTMLUListElement): RootState['fixedOrigin'] {
+	if (!hasFixedContainingBlock(ref)) return null;
+
+	return measureFixedOrigin(ref);
+}
+
+export function updateFixedOrigin(ref: HTMLUListElement, fixedOrigin: RootState['fixedOrigin']) {
+	if (!fixedOrigin) return fixedOrigin;
+
+	const { x, y } = measureFixedOrigin(ref);
+	if (x === fixedOrigin.x && y === fixedOrigin.y) return fixedOrigin;
+
+	return { x, y };
+}
+
+export function removeFixedOriginProbe(ref: HTMLUListElement) {
+	fixedOriginProbes.get(ref)?.remove();
+	fixedOriginProbes.delete(ref);
 }
 
 export const getTextDirection = (element: HTMLElement): HTMLElement['dir'] => {
@@ -40,69 +156,15 @@ export const getTextDirection = (element: HTMLElement): HTMLElement['dir'] => {
 	return window.getComputedStyle(element).direction || 'auto';
 };
 
-function preserveInputValue(source: HTMLInputElement, clone: HTMLInputElement): void {
-	const type = source.type;
-	const value = source.value;
-
-	if (type === 'checkbox' || type === 'radio') {
-		clone.checked = source.checked;
-		if (source.checked) clone.setAttribute('checked', 'checked');
-		else clone.removeAttribute('checked');
-
-		return;
-	}
-
-	if (type === 'file') return;
-
-	clone.value = value;
-	if (value) clone.setAttribute('value', value);
-}
-
-function preserveSelectValue(source: HTMLSelectElement, clone: HTMLSelectElement): void {
-	clone.value = source.value;
-
-	const clonedOptions = clone.options;
-	const originalOptions = source.options;
-	const length = Math.min(clonedOptions.length, originalOptions.length);
-
-	for (let i = 0; i < length; i++) {
-		const clonedOption = clonedOptions[i];
-		const originalOption = originalOptions[i];
-
-		if (originalOption.selected) clonedOption.setAttribute('selected', 'selected');
-		else clonedOption.removeAttribute('selected');
-	}
-}
-
-function preserveTextareaValue(source: HTMLTextAreaElement, clone: HTMLTextAreaElement): void {
-	const value = source.value;
-	clone.value = value;
-	clone.textContent = value;
-}
-
-export function preserveFormFieldValues(source: HTMLElement, clone: HTMLElement): void {
-	const inputs = source.querySelectorAll<HTMLInputElement>('input');
-	const selects = source.querySelectorAll<HTMLSelectElement>('select');
-	const textareas = source.querySelectorAll<HTMLTextAreaElement>('textarea');
-
-	if (!inputs.length && !selects.length && !textareas.length) return;
-
-	const clonedInputs = clone.querySelectorAll<HTMLInputElement>('input');
+export function preserveSelectedOptions(source: HTMLLIElement, clone: HTMLLIElement): void {
 	const clonedSelects = clone.querySelectorAll<HTMLSelectElement>('select');
-	const clonedTextareas = clone.querySelectorAll<HTMLTextAreaElement>('textarea');
 
-	for (let i = 0; i < inputs.length; i++) {
-		const clonedInput = clonedInputs[i];
-		if (clonedInput) preserveInputValue(inputs[i], clonedInput);
-	}
+	source.querySelectorAll<HTMLSelectElement>('select').forEach((select, i) => {
+		const clonedOptions = clonedSelects[i]?.options;
+		if (!clonedOptions) return;
 
-	for (let i = 0; i < selects.length; i++) {
-		const clonedSelect = clonedSelects[i];
-		if (clonedSelect) preserveSelectValue(selects[i], clonedSelect);
-	}
-
-	for (let i = 0; i < textareas.length; i++) {
-		const clonedTextarea = clonedTextareas[i];
-		if (clonedTextarea) preserveTextareaValue(textareas[i], clonedTextarea);
-	}
+		Array.from(select.options).forEach((option, j) => {
+			if (clonedOptions[j]) clonedOptions[j].selected = option.selected;
+		});
+	});
 }

@@ -5,25 +5,30 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 
 ### Props
 - `ref`: reference to the list element (HTMLUListElement). `[$bindable]`
-- `gap`: separation between items (in pixels).
-- `direction`: orientation in which items will be arranged.
-- `delay`: time before the drag operation starts (in milliseconds). Can help prevent accidental dragging.
-- `transition`:
-		- `duration`: time the transitions for the ghost (dropping) and items (translation, addition, removal) take to complete (in milliseconds). Assign it a value of `0` to remove animations.
-		- `easing`: mathematical function that describes the rate at which the transitioning value changes. It receives any of the values accepted by the CSS `transition-timing-function` property. Currently it only affects the ghost drop transition.
-- `hasWrapping`: if `true`, items can wrap onto multiple lines.
-- `hasLockedAxis`: if `true`, prevents the dragged item from moving away from the main axis.
-- `hasBoundaries`: if `true`, items will only be draggable inside the list limits.
-- `canClearOnDragOut`: if `true`, the target item will be cleared when a the dragged item (by a pointing device) does not collide with any of the items in the list.
-- `canRemoveOnDropOut`: if `true`, items will be removed when dragged and dropped outside of the list boundaries.
-- `isLocked`: if `true`, allows items to be focused, but prevents them from being dragged. Interactive elements inside will operate normally.
-- `isDisabled`: if `true`, allows items to be focused, but prevents them from being dragged and change its appearance to dimmed. Interactive elements inside will be disabled.
-- `announcements`: announcements to be read out by the screen reader during drag and drop operations.
+- `id`: unique identifier for the list. Required with the cross-list module. Otherwise defaults to `undefined`.
+- `index`: position of the list in the group. Required with the cross-list module. Otherwise defaults to `undefined`.
+- `gap`: separation between items (in pixels). Default: `12`.
+- `direction`: orientation in which items will be arranged. Default: `vertical`.
+- `delay`: time before the drag operation starts (in milliseconds). Can help prevent accidental dragging. Default: `0`.
+- `transition`: controls the animation played when an item is dropped, translated, added and removed. Each omitted field uses its own default.
+  - `duration`: time the transitions for the items (dropping, translation, addition, removal) take to complete (in milliseconds). Assign it a value of `0` to remove animations. Default: `320`.
+  - `easing`: rate at which the item’s transition progresses over the duration. Accepts any value valid for the CSS `transition-timing-function` property. Currently it only affects the dragged item drop transition. Default: `cubic-bezier(0.2, 1, 0.1, 1)`.
+- `hasWrapping`: if `true`, items can wrap onto multiple lines. Default: `false`.
+- `hasLockedAxis`: if `true`, prevents the dragged item from moving away from the main axis. Default: `false`.
+- `hasBounds`: if `true`, items will only be draggable inside the list limits. Default: `false`.
+- `canClearOnDragOut`: if `true`, the target item will be cleared when the dragged item (by a pointing device) does not collide with any of the items in the list. Default: `false`.
+- `canRemoveOnDropOut`: if `true`, items will be removed when dragged and dropped outside of the list bounds. Default: `false`.
+- `isLocked`: if `true`, allows items to be focused, but prevents them from being dragged. Interactive elements inside will operate normally. When the list belongs to a `group`, it also stops receiving items from its peer lists. Default: `false`.
+- `isDisabled`: if `true`, allows items to be focused, but prevents them from being dragged and dims their appearance. Interactive elements inside will be disabled. When the list belongs to a `group`, it also stops receiving items from its peer lists. Default: `false`.
+- `modules`: opt-in features. Read once at mount. Default: no modules.
+- `announcements`: announcements to be read out by the screen reader during drag and drop operations. Default: built-in drag and drop announcements.
+- `children`: content to be rendered inside the list. Default: a message explaining how to add list items.
+- `aria-description`: accessible description of the list. Default: generated keyboard instructions when `aria-describedby` is omitted.
 
 ### Events
 - `onmounted`: the component is mounted.
 - `ondragstart`: an item starts to be dragged by a pointer device or a keyboard.
-- `ondrag`: a dragged item is moved around by a pointer device or a keyboard (fires every few hundred milliseconds).
+- `ondrag`: a dragged item is moved around by a pointer device or a keyboard (fires once per animation frame while the pointer moves, and once per key press).
 - `ondrop`: a dragged item is released by a pointer device or a keyboard.
 - `ondragend`: a dragged item reaches its destination after being released.
 - `ondestroyed`: the component is destroyed.
@@ -44,47 +49,64 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 
 <script lang="ts">
 	import { onDestroy, onMount, tick, untrack } from 'svelte';
-	import SortableListGhost from '$lib/components/SortableListGhost.svelte';
-	import { setSortableListRootState } from '$lib/states/index.js';
+	import SortableListPlaceholder from '#lib/components/SortableListPlaceholder.svelte';
+	import { setSortableListRootState, unsetSortableListRootState } from '#lib/states/index.js';
 	import type {
+		AutoScrollModule,
+		CrossListModule,
 		SortableListRootProps as RootProps,
-		SortableListGhostProps as GhostProps,
-	} from '$lib/types/index.js';
+	} from '#lib/types/index.js';
 	import {
+		addScrollListener,
 		afterPaint,
 		announce,
 		areColliding,
 		canScroll,
-		canScrollX,
-		canScrollY,
+		endPointerSession,
 		getClosestScrollableAncestor,
 		getCollidingItemRect,
+		getDefaultAriaDescription,
+		getDropAnimations,
+		getFixedOrigin,
+		getHandle,
 		getIndex,
 		getItemRects,
-		getScrollingSpeed,
+		getItemRectWithOffset,
+		getItems,
+		getItemSibling,
+		getPeerTargetFields,
+		getTargetItemFields,
 		getTextDirection,
+		getVisibleRange,
+		isActivePointer,
 		isFullyVisible,
 		isOrResidesInInteractiveElement,
 		isRootElement,
+		removeFixedOriginProbe,
+		removeScrollListener,
+		restoreFocus,
 		scrollIntoView,
-		shouldAutoScroll,
-	} from '$lib/utils/index.js';
-
-	let ghostRef: GhostProps['ref'] = $state(null);
+		startPointerSession,
+		updateFixedOrigin,
+		updateScrollOffset,
+	} from '#lib/utils/index.js';
 
 	let {
 		ref = $bindable(null),
+		id = undefined,
+		index = undefined,
 		gap = 12,
 		direction = 'vertical',
 		delay = 0,
 		transition = undefined,
 		hasWrapping = false,
 		hasLockedAxis = false,
-		hasBoundaries = false,
+		hasBounds = false,
 		canClearOnDragOut = false,
 		canRemoveOnDropOut = false,
 		isLocked = false,
 		isDisabled = false,
+		modules = undefined,
 		announcements = undefined,
 		onmounted,
 		ondragstart,
@@ -103,18 +125,25 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		easing: 'cubic-bezier(0.2, 1, 0.1, 1)',
 		...transition,
 	});
+	const _modules = untrack(() => modules) ?? [];
+	const autoScroll = _modules.find((m): m is AutoScrollModule => m.kind === 'autoScroll');
+	const crossList = _modules.find((m): m is CrossListModule => m.kind === 'crossList');
+	rootState.crossList = crossList;
+	const group = crossList?.group;
 	const _announcements = $derived(announcements || announce);
 
-	$effect(() => {
+	$effect.pre(() => {
+		rootState.ref = ref;
 		rootState.props = {
-			ref,
+			id,
+			index,
 			gap,
 			direction,
 			delay,
 			transition: _transition,
 			hasWrapping,
 			hasLockedAxis,
-			hasBoundaries,
+			hasBounds,
 			canClearOnDragOut,
 			canRemoveOnDropOut,
 			isLocked,
@@ -129,162 +158,152 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		};
 	});
 
+	$effect.pre(() => {
+		rootState.isSource = crossList?.sourceList?.state === rootState;
+		rootState.isTarget = crossList?.targetList?.state === rootState;
+	});
+
 	const classes = $derived(['ssl-root', restProps.class]);
+	let pointerSession: AbortController | null = null;
 	let pointerId: PointerEvent['pointerId'] | null = null;
-	let isPointerReleased = false;
-	let delayTimeoutId: ReturnType<typeof setTimeout> | null = null;
-	let transitionTimeoutId: ReturnType<typeof setTimeout> | null = null;
-	let skipDragEnd: (() => void) | null = null;
 	let liveText = $state('');
 
+	const isIdle = $derived(rootState.dragState === 'idle');
+	const isPointerDrag = $derived(rootState.dragState.startsWith('ptr'));
+	const isPointerStartingDrag = $derived(rootState.dragState === 'ptr-drag-starting');
+	const isPointerDragging = $derived(rootState.dragState === 'ptr-dragging');
+	const isPointerStartingDragOrDragging = $derived(rootState.dragState.startsWith('ptr-drag'));
+	const isPointerStartingDrop = $derived(rootState.dragState === 'ptr-drop-starting');
+	const isKeyboardDrag = $derived(rootState.dragState.startsWith('kbd'));
+	const isKeyboardDragging = $derived(rootState.dragState === 'kbd-dragging');
+	const isKeyboardStartingDragOrDragging = $derived(rootState.dragState.startsWith('kbd-drag'));
+	let isDropping = false;
+	const isNested = $derived(!!rootState.parentRoot);
+	const hasNestedLists = $derived(rootState.childRoots.length > 0);
+	const tabIndex = $derived(
+		!isNested ||
+			rootState.focusedItem ||
+			rootState.parentRoot?.focusedItem === ref?.closest('.ssl-item')
+			? 0
+			: -1
+	);
+
+	let delayTimeoutId: ReturnType<typeof setTimeout> | null = null;
+	let transitionTimeoutId: ReturnType<typeof setTimeout> | null = null;
+
 	onMount(() => {
+		rootState.ref = ref;
+		unregister = crossList?.register(rootState) ?? null;
 		onmounted?.(null);
 		rootState.isRTL = getTextDirection(ref!) === 'rtl';
+		// Peer lists hand a key over to this list when interrupting a drop moved the focused item here.
+		rootState.handleKeyDown = handleKeyDown;
 	});
 
+	let isDestroyed = false;
+	let unregister: (() => void) | null = null;
 	onDestroy(() => {
+		isDestroyed = true;
+		if (delayTimeoutId) clearTimeout(delayTimeoutId);
+		if (transitionTimeoutId) clearTimeout(transitionTimeoutId);
+		if (pointerMoveRafId) cancelAnimationFrame(pointerMoveRafId);
+		if (scrollRafId) cancelAnimationFrame(scrollRafId);
+		autoScroll?.stop();
+		scrollEventTarget = removeScrollListener(scrollEventTarget, handleScroll);
+		pointerSession = endPointerSession(pointerSession);
+		unregister?.();
+		unsetSortableListRootState(rootState);
 		ondestroyed?.(null);
-	});
-
-	// Svelte currently does not retain focus when elements are moved (even when keyed),
-	// so we need to manually keep focus on the selected <SortableList.Item> as items are sorted.
-	// https://github.com/sveltejs/svelte/issues/3973
-	let activeElement: HTMLLIElement | null = $derived(rootState.focusedItem);
-	$effect(() => {
-		if (rootState.dragState !== 'idle') return;
-
-		untrack(() => {
-			if (activeElement && activeElement !== document.activeElement) {
-				activeElement.focus({ preventScroll: true });
-			}
-		});
 	});
 
 	let scrollableAncestor = $derived(ref ? getClosestScrollableAncestor(ref) : undefined);
 	let scrollOrigin = { left: 0, top: 0 };
-	let scrollSpeed = $state({ x: 0, y: 0 });
 	let isScrollingDocument = $derived(
 		scrollableAncestor ? isRootElement(scrollableAncestor, direction) : false
 	);
-	let isAutoScrolling = false;
 
-	$effect(() => {
-		if ((scrollSpeed.x !== 0 || scrollSpeed.y !== 0) && !isAutoScrolling) untrack(() => scroll());
-	});
+	function refreshScrollOffset() {
+		const scrollOffset = updateScrollOffset(
+			scrollableAncestor,
+			scrollOrigin,
+			rootState.scrollOffset
+		);
+		if (scrollOffset === rootState.scrollOffset) return;
+
+		rootState.scrollOffset = scrollOffset;
+		rootState.fixedOrigin = updateFixedOrigin(ref!, rootState.fixedOrigin);
+	}
 
 	function updateTargetItem() {
-		if (!rootState.itemRects || !ref || !ghostRef) return;
+		if (!rootState.itemRects || !ref || !rootState.draggedItem) return;
 
-		const rawGhostRect = ghostRef.getBoundingClientRect();
-		const rootRect = ref.getBoundingClientRect();
-		rootState.isBetweenBounds = areColliding(rawGhostRect, rootRect);
-		if (scrollableAncestor) {
-			rootState.scrollOffset = {
-				left: scrollableAncestor.scrollLeft - scrollOrigin.left,
-				top: scrollableAncestor.scrollTop - scrollOrigin.top,
-			};
-		}
+		const draggedRect = rootState.draggedItem.getBoundingClientRect();
+		rootState.rect = ref.getBoundingClientRect();
+		rootState.isWithinBounds = areColliding(draggedRect, rootState.rect);
+		refreshScrollOffset();
+		rootState.visibleRange = getVisibleRange(
+			rootState.itemRects,
+			draggedRect,
+			gap,
+			rootState.scrollOffset
+		);
 
-		// Offset the ghost rect by the current scroll.
-		const ghostRect =
-			rootState.scrollOffset?.left || rootState.scrollOffset?.top
-				? new DOMRect(
-						rawGhostRect.x + rootState.scrollOffset.left,
-						rawGhostRect.y + rootState.scrollOffset.top,
-						rawGhostRect.width,
-						rawGhostRect.height
-					)
-				: rawGhostRect;
-
-		const collidingItemRect = getCollidingItemRect(ghostRect, rootState.itemRects);
-		if (collidingItemRect)
-			rootState.targetItem = ref.querySelector<HTMLLIElement>(
-				`.ssl-item[data-item-id="${collidingItemRect.id}"]`
-			);
-		else if (canClearOnDragOut && !rootState.isBetweenBounds)
+		// Offset the dragged rect by the current scroll.
+		const draggedRectWithOffset = getItemRectWithOffset(draggedRect, rootState.scrollOffset);
+		const collidingItemRect = getCollidingItemRect(draggedRectWithOffset, rootState.itemRects);
+		if (collidingItemRect) {
+			rootState.targetItem = collidingItemRect.ref;
+			if (crossList) crossList.targetList = null;
+			return;
+		} else if (canClearOnDragOut && !rootState.isWithinBounds)
 			rootState.targetItem = rootState.draggedItem;
-	}
 
-	function scroll() {
-		if (!scrollableAncestor) return;
-
-		isAutoScrolling = true;
-		requestAnimationFrame(() => {
-			if (
-				isPointerReleased ||
-				(!shouldAutoScroll(scrollableAncestor, 'horizontal', scrollSpeed.x) &&
-					!shouldAutoScroll(scrollableAncestor, 'vertical', scrollSpeed.y))
-			) {
-				isAutoScrolling = false;
-				return;
-			}
-
-			scrollableAncestor.scrollBy(scrollSpeed.x, scrollSpeed.y);
-
-			if (scrollSpeed.x !== 0 || scrollSpeed.y !== 0) scroll();
-			else isAutoScrolling = false;
-		});
-	}
-
-	function autoScroll(clientX: PointerEvent['clientX'], clientY: PointerEvent['clientY']) {
-		if (!scrollableAncestor) return;
-
-		scrollSpeed = {
-			x: canScrollX(scrollableAncestor)
-				? getScrollingSpeed(scrollableAncestor, clientX, clientY, 'horizontal', isScrollingDocument)
-				: 0,
-			y: canScrollY(scrollableAncestor)
-				? getScrollingSpeed(scrollableAncestor, clientX, clientY, 'vertical', isScrollingDocument)
-				: 0,
-		};
+		crossList?.updateTarget(rootState, draggedRect);
 	}
 
 	let scrollRafId: number | null = null;
-	let scrollTarget: Document | HTMLElement | null = null;
+	let scrollEventTarget: Document | HTMLElement | null = null;
 	function handleScroll() {
-		if (scrollRafId) return;
+		// Only retarget while the pointer is actually dragging.
+		if (!isPointerStartingDragOrDragging) {
+			refreshScrollOffset();
+			return;
+		}
+
+		// The pointer frame retargets as well, so only one of the two may run per frame.
+		if (pointerMoveRafId || scrollRafId) return;
 
 		scrollRafId = requestAnimationFrame(() => {
-			updateTargetItem();
+			// If a pointer frame was requested after this one, let it do the retargeting.
+			if (!pointerMoveRafId) updateTargetItem();
 			scrollRafId = null;
 		});
 	}
 
 	async function handlePointerDown(e: PointerEvent) {
-		if (e.button !== 0) {
-			e.preventDefault();
-			return;
-		}
-
-		// Interrupt any ongoing drop transition so the user can immediately start a new drag,
-		// regardless of whether it’s finishing a pointer or a keyboard interaction.
-		if (
-			rootState.dragState === 'ptr-drop' ||
-			rootState.dragState === 'ptr-cancel' ||
-			rootState.dragState === 'kbd-drop' ||
-			rootState.dragState === 'kbd-cancel'
-		) {
-			const isPtrState = rootState.dragState.startsWith('ptr');
-			const element = isPtrState ? ghostRef : rootState.focusedItem;
-			e.preventDefault();
-			interruptDropTransition(element, rootState.dragState);
-			// The `ondragend` fired above calls sortItems() in the parent updating the items array.
-			// Wait for Svelte to flush the re-render so getItemRects() captures the new sorted positions.
-			await tick();
-		}
-
-		if (rootState.dragState !== 'idle') {
-			e.preventDefault();
-			return;
-		}
-
-		isPointerReleased = false;
+		const focusedRootState = rootState.focusedItem
+			? rootState
+			: crossList?.getPeerLists(rootState).find((l) => l.state.focusedItem)?.state;
+		focusedRootState?.focusedItem?.blur();
 
 		const target = e.target as HTMLElement;
 		const currItem = target.closest<HTMLLIElement>('.ssl-item');
 		if (!currItem) return;
 
+		// Events fired inside a nested list bubble up to this one. Hand the gesture over to the list
+		// that owns the item, but let a click landing in there still settle an ongoing drop.
+		if (target.closest('.ssl-root') !== ref) {
+			await interruptDropTransition(e);
+			return;
+		}
+
 		const isOrResidesInInteractiveElem = isOrResidesInInteractiveElement(target, currItem);
+		// Stop non-main buttons from interacting with the list.
+		if (e.button !== 0) {
+			// Let non-main buttons act normally on interactive elements.
+			if (!isOrResidesInInteractiveElem) e.preventDefault();
+			return;
+		}
 		if (
 			(isLocked && !isOrResidesInInteractiveElem) ||
 			(currItem.dataset.isLocked === 'true' && !isOrResidesInInteractiveElem) ||
@@ -305,26 +324,39 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		if (target.tagName.toLowerCase() === 'label' && target.hasAttribute('for')) e.preventDefault();
 
 		// Prevent dragging if the current list item contains an item handle, but we’re not dragging from it.
-		const hasItemHandle = !!currItem.querySelector('.ssl-item-handle');
-		const isOrResidesInItemHandle = target.closest('.ssl-item-handle');
-		if (hasItemHandle && !isOrResidesInItemHandle && !isOrResidesInInteractiveElem) {
+		const hasHandle = !!getHandle(currItem);
+		const isOrResidesInHandle = target.closest('.ssl-handle');
+		if (hasHandle && !isOrResidesInHandle && !isOrResidesInInteractiveElem) {
 			e.preventDefault();
 			return;
 		}
 
 		// Prevent dragging if the current list item contains an interactive element
 		// and we’re also not dragging from a handle inside that interactive element.
-		if (isOrResidesInInteractiveElem && !isOrResidesInItemHandle) return;
+		if (isOrResidesInInteractiveElem && !isOrResidesInHandle) return;
+		// Blur the interactive element holding the focus inside the focused item,
+		// so it doesn’t receive keystrokes during the pointer drag.
+		const { activeElement } = document;
+		if (focusedRootState?.focusedItem?.contains(activeElement))
+			(activeElement as HTMLElement).blur();
 		// Prevent focus from being set on the current <SortableList.Item>.
 		e.preventDefault();
+
+		if (focusedRootState?.dragState.startsWith('kbd-drag')) await tick();
+		await interruptDropTransition(e);
+		if (
+			!isIdle ||
+			delayTimeoutId !== null ||
+			crossList?.isOtherDragActive(rootState) ||
+			rootState.isNestedDragActive()
+		)
+			return;
 
 		currItem.setPointerCapture(e.pointerId);
 		pointerId = e.pointerId;
 
 		rootState.pointer = { x: e.clientX, y: e.clientY };
 		rootState.pointerOrigin = { x: e.clientX, y: e.clientY };
-		rootState.draggedItem = currItem;
-		rootState.itemRects = getItemRects(ref!);
 		scrollOrigin = {
 			left: scrollableAncestor?.scrollLeft ?? 0,
 			top: scrollableAncestor?.scrollTop ?? 0,
@@ -333,202 +365,242 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 
 		if (delay <= 0) await handlePointerDragStart(currItem);
 		else {
-			document.addEventListener('pointermove', handlePointerMoveWithDelay);
-			delayTimeoutId = setTimeout(async () => await handlePointerDragStart(currItem), delay);
+			pointerSession = startPointerSession(pointerSession);
+			const { signal } = pointerSession;
+			document.addEventListener('pointermove', handlePointerMoveWithDelay, { signal });
+			document.addEventListener('pointerup', cancelDelayedDrag, { signal });
+			// Cancel pending delayed drags that end without a `pointerup` (touch interrupted by the browser
+			// or the OS, capture lost on iOS when tapping without movement). Not canceling on those would
+			// start a drag for a pointer that is already gone and leave the item stuck in `ptr-drag-starting`.
+			document.addEventListener('pointercancel', cancelDelayedDrag, { signal });
+			document.addEventListener('lostpointercapture', cancelDelayedDrag, { signal });
+			delayTimeoutId = setTimeout(() => {
+				delayTimeoutId = null;
+				handlePointerDragStart(currItem);
+			}, delay);
 		}
 	}
 
 	async function handlePointerDragStart(currItem: HTMLLIElement) {
-		document.removeEventListener('pointermove', handlePointerMoveWithDelay);
+		pointerSession = startPointerSession(pointerSession);
+		const { signal } = pointerSession;
+
+		rootState.draggedItem = currItem;
+		rootState.itemRects = getItemRects(ref!);
+		rootState.fixedOrigin = getFixedOrigin(ref!);
+		scrollEventTarget = addScrollListener(scrollableAncestor, handleScroll);
 
 		await tick();
-		rootState.ghostState = 'ptr-drag-start';
-		await tick();
-		rootState.dragState = 'ptr-drag-start';
+		rootState.dragState = 'ptr-drag-starting';
+		crossList?.start(rootState, currItem);
 
 		ondragstart?.({
 			deviceType: 'pointer',
+			sourceList: ref!,
+			sourceListId: id,
+			sourceListIndex: index,
 			draggedItem: currItem,
 			draggedItemId: currItem.id,
 			draggedItemIndex: getIndex(currItem),
-			isBetweenBounds: rootState.isBetweenBounds,
+			isWithinBounds: rootState.isWithinBounds,
 			canRemoveOnDropOut: canRemoveOnDropOut || false,
 		});
 
-		document.addEventListener('pointermove', handlePointerMove);
-		if (scrollableAncestor && canScroll(scrollableAncestor)) {
-			// The document’s scrolling element doesn’t reliably receive its own
-			// `scroll` events, so `document` is the target used for that case.
-			scrollTarget = isScrollingDocument ? document : scrollableAncestor;
-			scrollTarget.addEventListener('scroll', handleScroll, { passive: true });
-		}
-		document.addEventListener(
-			'pointerup',
-			() => {
-				document.removeEventListener('pointermove', handlePointerMove);
-				scrollTarget?.removeEventListener('scroll', handleScroll);
-				scrollTarget = null;
-				handlePointerUp();
-			},
-			{ once: true }
-		);
-		document.addEventListener(
-			'pointercancel',
-			() => {
-				document.removeEventListener('pointermove', handlePointerMove);
-				scrollTarget?.removeEventListener('scroll', handleScroll);
-				scrollTarget = null;
-				handlePointerCancel();
-			},
-			{ once: true }
-		);
-		// Provide a fallback for the pointerup event not firing on Webkit for iOS.
-		// This occurs when tapping an item to start dragging and releasing without movement.
-		document.addEventListener(
-			'lostpointercapture',
-			() => {
-				document.removeEventListener('pointermove', handlePointerMove);
-				scrollTarget?.removeEventListener('scroll', handleScroll);
-				scrollTarget = null;
-				// lostpointercapture can fire before pointerup in Chromium on macOS, causing valid
-				// drops to be canceled. Treating it as a drop instead means a genuine capture loss
-				// will drop rather than cancel, but that is preferable to silently broken drops.
-				if (!isPointerReleased) handlePointerUp();
-			},
-			{ once: true }
-		);
+		document.addEventListener('pointermove', handlePointerMove, { signal });
+		document.addEventListener('pointerup', handlePointerUp, { signal });
+		document.addEventListener('pointercancel', handlePointerCancel, { signal });
+		// Provide a fallback for the `pointerup` event not firing on Webkit for iOS (tapping an item to
+		// start dragging and releasing without movement). It can also fire before `pointerup` in Chromium
+		// on macOS, causing valid drops to be canceled. Treating it as a drop instead means a genuine
+		// capture loss will drop rather than cancel, but that is preferable to silently broken drops.
+		document.addEventListener('lostpointercapture', handlePointerUp, { signal });
 	}
 
-	let rafId: number | null = null;
-	function handlePointerMove({ clientX, clientY }: PointerEvent) {
-		if (rafId) return;
+	let pointerMoveRafId: number | null = null;
+	let lastClientX = 0;
+	let lastClientY = 0;
+	function handlePointerMove(e: PointerEvent) {
+		if (!isActivePointer(e, pointerId)) return;
 
-		if (rootState.dragState !== 'ptr-drag-start' && rootState.dragState !== 'ptr-drag') {
-			rafId = null;
-			return;
-		}
+		if (!isPointerStartingDrag && !isPointerDragging) return;
 
-		rafId = requestAnimationFrame(() => {
-			if (rootState.dragState === 'ptr-drag-start') {
-				rootState.ghostState = 'ptr-drag';
-				rootState.dragState = 'ptr-drag';
-			}
+		lastClientX = e.clientX;
+		lastClientY = e.clientY;
+		if (pointerMoveRafId) return;
+
+		pointerMoveRafId = requestAnimationFrame(() => {
+			if (isPointerStartingDrag) rootState.dragState = 'ptr-dragging';
 
 			if (!rootState.draggedItem) return;
 
-			rootState.pointer = { x: clientX, y: clientY };
+			rootState.pointer = { x: lastClientX, y: lastClientY };
 			updateTargetItem();
 
 			ondrag?.({
 				deviceType: 'pointer',
+				sourceList: ref!,
+				sourceListId: id,
+				sourceListIndex: index,
 				draggedItem: rootState.draggedItem,
 				draggedItemId: rootState.draggedItem.id,
 				draggedItemIndex: getIndex(rootState.draggedItem),
 				targetItem: rootState.targetItem,
 				targetItemId: rootState.targetItem ? rootState.targetItem.id : null,
 				targetItemIndex: rootState.targetItem ? getIndex(rootState.targetItem) : null,
-				isBetweenBounds: rootState.isBetweenBounds,
+				isWithinBounds: rootState.isWithinBounds,
 				canRemoveOnDropOut: canRemoveOnDropOut || false,
+				...getPeerTargetFields(crossList, rootState),
 			});
 
-			if (canScroll(scrollableAncestor)) autoScroll(clientX, clientY);
+			if (autoScroll && scrollableAncestor && canScroll(scrollableAncestor))
+				autoScroll.update(scrollableAncestor, lastClientX, lastClientY, isScrollingDocument);
 
-			rafId = null;
+			pointerMoveRafId = null;
 		});
 	}
 
-	function handlePointerMoveWithDelay({ clientX, clientY }: PointerEvent) {
-		if (delayTimeoutId !== null && rootState.pointerOrigin) {
-			const threshold = 10;
-			const deltaX = Math.abs(clientX - rootState.pointerOrigin.x);
-			const deltaY = Math.abs(clientY - rootState.pointerOrigin.y);
+	function cancelDelayedDrag(e: PointerEvent) {
+		if (delayTimeoutId === null || !isActivePointer(e, pointerId)) return;
 
-			if ((deltaX > threshold || deltaY > threshold) && delayTimeoutId) {
-				clearTimeout(delayTimeoutId);
-				delayTimeoutId = null;
-			}
-		}
+		clearTimeout(delayTimeoutId);
+		delayTimeoutId = null;
+		pointerSession = endPointerSession(pointerSession);
 	}
 
-	function handlePointerUp() {
-		handlePointerAndKeyboardDrop(ghostRef!, 'ptr-drop');
+	function handlePointerMoveWithDelay(e: PointerEvent) {
+		if (delayTimeoutId === null || !isActivePointer(e, pointerId) || !rootState.pointerOrigin)
+			return;
+
+		const { clientX, clientY } = e;
+
+		const THRESHOLD = 10;
+		const deltaX = Math.abs(clientX - rootState.pointerOrigin.x);
+		const deltaY = Math.abs(clientY - rootState.pointerOrigin.y);
+
+		if (deltaX > THRESHOLD || deltaY > THRESHOLD) cancelDelayedDrag(e);
 	}
 
-	function handlePointerCancel() {
-		handlePointerAndKeyboardDrop(ghostRef!, 'ptr-cancel');
+	function handlePointerUp(e: PointerEvent) {
+		if (!isActivePointer(e, pointerId)) return;
+
+		pointerSession = endPointerSession(pointerSession);
+		scrollEventTarget = removeScrollListener(scrollEventTarget, handleScroll);
+		if (rootState.draggedItem) handlePointerAndKeyboardDrop(rootState.draggedItem, 'ptr-drop');
 	}
 
-	async function handleKeyDown(e: KeyboardEvent) {
-		// Interrupt any ongoing drop transition so the user can immediately start a new drag,
-		// regardless of whether it’s finishing a pointer or a keyboard interaction.
-		if (
-			rootState.dragState === 'ptr-drop' ||
-			rootState.dragState === 'ptr-cancel' ||
-			rootState.dragState === 'kbd-drop' ||
-			rootState.dragState === 'kbd-cancel'
-		) {
-			const isPtrState = rootState.dragState.startsWith('ptr');
-			const element = isPtrState ? ghostRef : rootState.focusedItem;
-			e.preventDefault();
-			interruptDropTransition(element, rootState.dragState);
-			// The `ondragend` fired above calls sortItems() in the parent updating the items array.
-			// Wait for Svelte to flush the re-render so getItemRects() captures the new sorted positions.
-			await tick();
-		}
+	function handlePointerCancel(e: PointerEvent) {
+		if (!isActivePointer(e, pointerId)) return;
+
+		cancelPointerDrag();
+	}
+
+	function cancelPointerDrag() {
+		pointerSession = endPointerSession(pointerSession);
+		scrollEventTarget = removeScrollListener(scrollEventTarget, handleScroll);
+		if (rootState.draggedItem) handlePointerAndKeyboardDrop(rootState.draggedItem, 'ptr-cancel');
+	}
+
+	async function handleKeyDown(e: KeyboardEvent, target = e.target as HTMLElement) {
+		// Events fired inside a nested list bubble up to this one.
+		// Let the list that owns the item handle them.
+		if (target.closest('.ssl-root') !== ref) return;
 
 		const { key } = e;
-		const target = e.target as HTMLElement;
 		let step: -1 | 1 = -1;
 		let shouldScrollIntoView = false;
 
 		if (target === ref || target === rootState.focusedItem) {
+			const isHandledKey =
+				key === ' ' ||
+				key.startsWith('Arrow') ||
+				key === 'Home' ||
+				key === 'End' ||
+				key === 'Escape';
+			if (isHandledKey) {
+				await interruptDropTransition(e);
+
+				// Interrupting a peer drop moves the focused item into another list. Hand the key over to that
+				// list so it acts on the item’s new position instead of on the place it left behind.
+				const { activeElement } = document;
+				const focusedPeerList =
+					crossList && !ref!.contains(activeElement)
+						? crossList.getPeerLists(rootState).find((peer) => peer.ref.contains(activeElement))
+						: null;
+				if (focusedPeerList) {
+					focusedPeerList.state.handleKeyDown?.(e, activeElement as HTMLElement);
+					return;
+				}
+			}
+
 			if (key === ' ') {
 				// Prevent default only if the target is a sortable item.
 				// This allows interactive elements (like buttons) to operate normally.
+				if (!target.classList.contains('ssl-item')) return;
+				e.preventDefault();
+
 				if (
-					!target.classList.contains('ssl-item') ||
 					isLocked ||
-					target.dataset.isLocked === 'true'
+					target.dataset.isLocked === 'true' ||
+					target.getAttribute('aria-disabled') === 'true' ||
+					!rootState.focusedItem ||
+					e.repeat
 				)
 					return;
-				else e.preventDefault();
 
-				if (!rootState.focusedItem || target.getAttribute('aria-disabled') === 'true') return;
+				if (isIdle) {
+					if (crossList?.isOtherDragActive(rootState)) return;
+					if (rootState.isNestedDragActive()) return;
 
-				if (rootState.dragState === 'idle') {
 					rootState.draggedItem = rootState.focusedItem;
 					const draggedIndex = getIndex(rootState.focusedItem);
 					rootState.itemRects = getItemRects(ref!);
+					rootState.fixedOrigin = getFixedOrigin(ref!);
 					scrollOrigin = {
 						left: scrollableAncestor?.scrollLeft ?? 0,
 						top: scrollableAncestor?.scrollTop ?? 0,
 					};
 					rootState.scrollOffset = { left: 0, top: 0 };
+					scrollEventTarget = addScrollListener(scrollableAncestor, handleScroll);
 
 					await tick();
-					rootState.dragState = 'kbd-drag-start';
+					rootState.dragState = 'kbd-drag-starting';
+					crossList?.start(rootState, rootState.focusedItem);
 
 					ondragstart?.({
 						deviceType: 'keyboard',
+						sourceList: ref!,
+						sourceListId: id,
+						sourceListIndex: index,
 						draggedItem: rootState.focusedItem,
 						draggedItemId: rootState.focusedItem.id,
 						draggedItemIndex: draggedIndex,
-						isBetweenBounds: rootState.isBetweenBounds,
+						isWithinBounds: rootState.isWithinBounds,
 						canRemoveOnDropOut: canRemoveOnDropOut || false,
 					});
 
-					liveText = _announcements.lifted(rootState.draggedItem, draggedIndex);
+					liveText = _announcements.lifted({
+						sourceList: ref!,
+						sourceListIndex: index,
+						draggedItem: rootState.draggedItem,
+						draggedItemIndex: draggedIndex,
+						draggedItemType: rootState.draggedItem?.querySelector('.ssl-root') ? 'list' : 'item',
+					});
 				} else {
 					if (!rootState.draggedItem) return;
 
 					const draggedIndex = getIndex(rootState.draggedItem);
 					const targetIndex = rootState.targetItem ? getIndex(rootState.targetItem) : null;
-					liveText = _announcements.dropped(
-						rootState.draggedItem,
-						draggedIndex,
-						rootState.targetItem,
-						targetIndex
-					);
+					liveText = _announcements.dropped({
+						sourceList: ref!,
+						sourceListIndex: index,
+						draggedItem: rootState.draggedItem,
+						draggedItemIndex: draggedIndex,
+						draggedItemType: rootState.draggedItem?.querySelector('.ssl-root') ? 'list' : 'item',
+						targetList: crossList?.targetList?.ref ?? null,
+						targetListIndex: crossList?.targetList?.index ?? null,
+						targetItem: crossList?.targetList?.targetItem ?? rootState.targetItem,
+						targetItemIndex: crossList?.targetList?.targetItemIndex ?? targetIndex,
+					});
 
 					handlePointerAndKeyboardDrop(rootState.focusedItem, 'kbd-drop');
 				}
@@ -545,85 +617,105 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 						: 1;
 				shouldScrollIntoView = true;
 				const focusedIndex = rootState.focusedItem ? getIndex(rootState.focusedItem) : null;
+				const targetList = crossList?.targetList;
 
-				if (rootState.dragState !== 'kbd-drag-start' && rootState.dragState !== 'kbd-drag') {
-					if (!rootState.focusedItem || focusedIndex === null) {
-						shouldScrollIntoView = true;
-						const firstItem = ref!.querySelector<HTMLLIElement>('.ssl-item');
-						firstItem?.focus({ preventScroll: true });
+				if (!isKeyboardStartingDragOrDragging) {
+					if (
+						((key === 'ArrowLeft' || key === 'ArrowRight') && direction === 'vertical') ||
+						((key === 'ArrowUp' || key === 'ArrowDown') && direction === 'horizontal')
+					) {
+						crossList?.focusPeer(rootState, step);
 					} else {
-						// Prevent focusing the previous item if the current one is the first,
-						// and focusing the next item if the current one is the last.
-						const items = ref!.querySelectorAll<HTMLLIElement>('.ssl-item');
-						if (
-							(step === -1 && focusedIndex === 0) ||
-							(step === 1 && focusedIndex === items.length - 1)
-						)
-							return;
+						if (!rootState.focusedItem || focusedIndex === null) {
+							const firstItem = getItems(ref!)[0];
+							firstItem?.focus({ preventScroll: true });
+						} else {
+							// Prevent focusing the previous item if the current one is the first,
+							// and focusing the next item if the current one is the last.
+							const items = getItems(ref!);
+							if (
+								(step === -1 && focusedIndex === 0) ||
+								(step === 1 && focusedIndex === items.length - 1)
+							)
+								return;
 
-						if (step === 1)
-							(rootState.focusedItem.nextElementSibling as HTMLLIElement)?.focus({
-								preventScroll: true,
-							});
-						else
-							(rootState.focusedItem.previousElementSibling as HTMLLIElement)?.focus({
-								preventScroll: true,
-							});
+							getItemSibling(rootState.focusedItem, step)?.focus({ preventScroll: true });
+						}
 					}
 				} else {
 					if (!rootState.draggedItem || !rootState.itemRects) return;
 
 					const draggedIndex = getIndex(rootState.draggedItem);
 					let targetIndex = rootState.targetItem ? getIndex(rootState.targetItem) : null;
-					// Prevent moving the selected item if it’s the first or last item,
-					// or is at the top or bottom of the list.
+
 					if (
-						(step === -1 && draggedIndex === 0 && !rootState.targetItem) ||
-						(step === -1 && targetIndex === 0) ||
-						(step === 1 &&
-							draggedIndex === rootState.itemRects.length - 1 &&
-							!rootState.targetItem) ||
-						(step === 1 && targetIndex === rootState.itemRects.length - 1)
-					)
-						return;
+						((key === 'ArrowUp' || key === 'ArrowDown') && direction === 'vertical') ||
+						((key === 'ArrowLeft' || key === 'ArrowRight') && direction === 'horizontal')
+					) {
+						if (targetList?.targetItem) {
+							const targetListChildren = getItems(targetList.ref, false);
+							// Prevent moving the selected item if it’s at the top or bottom of the list.
+							if (
+								(step === -1 && targetList.targetItemIndex === 0) ||
+								(step === 1 && targetList.targetItemIndex === targetListChildren?.length - 1)
+							)
+								return;
 
-					if (!rootState.targetItem) {
-						rootState.targetItem =
-							step === 1
-								? (rootState.draggedItem.nextElementSibling as HTMLLIElement)
-								: (rootState.draggedItem.previousElementSibling as HTMLLIElement);
-					} else {
-						rootState.targetItem =
-							step === 1
-								? (rootState.targetItem.nextElementSibling as HTMLLIElement)
-								: (rootState.targetItem.previousElementSibling as HTMLLIElement);
-					}
+							const targetItemSibling = getItemSibling(targetList.targetItem, step, false);
+							crossList!.targetList = { ...targetList, ...getTargetItemFields(targetItemSibling) };
+						} else {
+							// Prevent moving the selected item if it’s the first or last item,
+							// or is at the top or bottom of the list.
+							if (
+								(step === -1 && draggedIndex === 0 && !rootState.targetItem) ||
+								(step === -1 && targetIndex === 0) ||
+								(step === 1 &&
+									draggedIndex === rootState.itemRects.length - 1 &&
+									!rootState.targetItem) ||
+								(step === 1 && targetIndex === rootState.itemRects.length - 1)
+							)
+								return;
+
+							rootState.targetItem = getItemSibling(
+								rootState.targetItem || rootState.draggedItem,
+								step
+							);
+						}
+					} else if (!crossList?.moveTarget(rootState, step)) return;
+
+					targetIndex = getIndex(rootState.targetItem!);
+					rootState.dragState = 'kbd-dragging';
 
 					await tick();
-					const targetId = rootState.targetItem.id;
-					targetIndex = getIndex(rootState.targetItem);
-
-					await tick();
-					rootState.dragState = 'kbd-drag';
+					if (!rootState.targetItem) return;
 
 					ondrag?.({
 						deviceType: 'keyboard',
+						sourceList: ref!,
+						sourceListId: id,
+						sourceListIndex: index,
 						draggedItem: rootState.draggedItem,
 						draggedItemId: rootState.draggedItem.id,
 						draggedItemIndex: draggedIndex,
 						targetItem: rootState.targetItem,
-						targetItemId: targetId,
+						targetItemId: rootState.targetItem.id,
 						targetItemIndex: targetIndex,
-						isBetweenBounds: rootState.isBetweenBounds,
+						isWithinBounds: rootState.isWithinBounds,
 						canRemoveOnDropOut: canRemoveOnDropOut || false,
+						...getPeerTargetFields(crossList, rootState),
 					});
 
-					liveText = _announcements.dragged(
-						rootState.draggedItem,
-						draggedIndex,
-						rootState.targetItem,
-						targetIndex
-					);
+					liveText = _announcements.dragged({
+						sourceList: ref!,
+						sourceListIndex: index,
+						draggedItem: rootState.draggedItem,
+						draggedItemIndex: draggedIndex,
+						draggedItemType: rootState.draggedItem?.querySelector('.ssl-root') ? 'list' : 'item',
+						targetList: crossList?.targetList?.ref,
+						targetListIndex: crossList?.targetList?.index,
+						targetItem: crossList?.targetList?.targetItem ?? rootState.targetItem,
+						targetItemIndex: crossList?.targetList?.targetItemIndex ?? targetIndex,
+					});
 				}
 			}
 
@@ -632,10 +724,10 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 
 				step = key === 'Home' ? -1 : 1;
 				shouldScrollIntoView = true;
-				const items = ref!.querySelectorAll<HTMLLIElement>('.ssl-item');
+				const items = getItems(ref!);
 				const focusedIndex = (rootState.focusedItem && getIndex(rootState.focusedItem)) ?? null;
 
-				if (rootState.dragState !== 'kbd-drag-start' && rootState.dragState !== 'kbd-drag') {
+				if (!isKeyboardStartingDragOrDragging) {
 					// Prevent focusing the previous item if the current one is the first,
 					// and focusing the next item if the current one is the last.
 					if (
@@ -649,45 +741,71 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 				} else {
 					if (!rootState.draggedItem || !rootState.itemRects) return;
 
+					const targetList = crossList?.targetList;
 					const draggedIndex = getIndex(rootState.draggedItem);
 					let targetIndex = rootState.targetItem ? getIndex(rootState.targetItem) : null;
-					// Prevent moving the selected item if it’s the first or last item,
-					// or is at the top or bottom of the list.
-					if (
-						(key === 'Home' && draggedIndex === 0 && !rootState.targetItem) ||
-						(key === 'Home' && targetIndex === 0) ||
-						(key === 'End' &&
-							draggedIndex === rootState.itemRects.length - 1 &&
-							!rootState.targetItem) ||
-						(key === 'End' && targetIndex === rootState.itemRects.length - 1)
-					)
-						return;
 
-					rootState.targetItem = key === 'Home' ? items[0] : items[items.length - 1];
+					if (targetList?.targetItem) {
+						const targetListChildren = getItems(targetList.ref, false);
+						// Prevent moving the selected item if it’s at the top or bottom of the list.
+						if (
+							(step === -1 && targetList.targetItemIndex === 0) ||
+							(step === 1 && targetList.targetItemIndex === targetListChildren?.length - 1)
+						)
+							return;
+
+						const peerTargetItem =
+							key === 'Home'
+								? targetListChildren[0]
+								: targetListChildren[targetListChildren.length - 1];
+						crossList!.targetList = { ...targetList, ...getTargetItemFields(peerTargetItem) };
+					} else {
+						// Prevent moving the selected item if it’s the first or last item,
+						// or is at the top or bottom of the list.
+						if (
+							(key === 'Home' && draggedIndex === 0 && !rootState.targetItem) ||
+							(key === 'Home' && targetIndex === 0) ||
+							(key === 'End' &&
+								draggedIndex === rootState.itemRects.length - 1 &&
+								!rootState.targetItem) ||
+							(key === 'End' && targetIndex === rootState.itemRects.length - 1)
+						)
+							return;
+
+						rootState.targetItem = key === 'Home' ? items[0] : items[items.length - 1];
+					}
+
+					targetIndex = getIndex(rootState.targetItem!);
+					rootState.dragState = 'kbd-dragging';
+
 					await tick();
-					targetIndex = getIndex(rootState.targetItem);
-
-					await tick();
-					rootState.dragState = 'kbd-drag';
-
 					ondrag?.({
 						deviceType: 'keyboard',
+						sourceList: ref!,
+						sourceListId: id,
+						sourceListIndex: index,
 						draggedItem: rootState.draggedItem,
 						draggedItemId: rootState.draggedItem.id,
 						draggedItemIndex: draggedIndex,
 						targetItem: rootState.targetItem,
-						targetItemId: rootState.targetItem.id,
+						targetItemId: rootState.targetItem!.id,
 						targetItemIndex: targetIndex,
-						isBetweenBounds: rootState.isBetweenBounds,
+						isWithinBounds: rootState.isWithinBounds,
 						canRemoveOnDropOut: canRemoveOnDropOut || false,
+						...getPeerTargetFields(crossList, rootState),
 					});
 
-					liveText = _announcements.dragged(
-						rootState.draggedItem,
-						draggedIndex,
-						rootState.targetItem,
-						targetIndex
-					);
+					liveText = _announcements.dragged({
+						sourceList: ref!,
+						sourceListIndex: index,
+						draggedItem: rootState.draggedItem,
+						draggedItemIndex: draggedIndex,
+						draggedItemType: rootState.draggedItem?.querySelector('.ssl-root') ? 'list' : 'item',
+						targetList: crossList?.targetList?.ref,
+						targetListIndex: crossList?.targetList?.index,
+						targetItem: crossList?.targetList?.targetItem ?? rootState.targetItem!,
+						targetItemIndex: crossList?.targetList?.targetItemIndex ?? targetIndex,
+					});
 				}
 			}
 
@@ -695,10 +813,23 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 				// Prevent closing the <dialog> if the dragged item is inside one.
 				if (ref!.closest<HTMLDialogElement>('dialog')) e.preventDefault();
 
+				// If the list is focused and Escape is pressed during a pointer drag,
+				// ensure no pointer session is left alive.
+				if (isPointerDrag) {
+					cancelPointerDrag();
+					return;
+				}
+
 				shouldScrollIntoView = true;
 
 				const draggedIndex = getIndex(rootState.draggedItem);
-				liveText = _announcements.canceled(rootState.draggedItem, draggedIndex);
+				liveText = _announcements.canceled({
+					sourceList: ref!,
+					sourceListIndex: index,
+					draggedItem: rootState.draggedItem,
+					draggedItemIndex: draggedIndex,
+					draggedItemType: rootState.draggedItem?.querySelector('.ssl-root') ? 'list' : 'item',
+				});
 
 				handlePointerAndKeyboardDrop(rootState.draggedItem, 'kbd-cancel');
 			}
@@ -706,10 +837,21 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 			if (!shouldScrollIntoView) return;
 
 			await tick();
-			const scrollTarget =
-				rootState.dragState !== 'kbd-drag' ? rootState.focusedItem : rootState.targetItem;
+			const scrollTarget = !isKeyboardDragging
+				? rootState.focusedItem
+				: crossList?.targetList
+					? crossList.targetList.targetItem
+					: rootState.targetItem;
+
 			if (scrollTarget && scrollableAncestor && !isFullyVisible(scrollTarget, scrollableAncestor))
-				scrollIntoView(scrollTarget, scrollableAncestor, direction, step, isScrollingDocument);
+				scrollIntoView(
+					scrollTarget,
+					scrollableAncestor,
+					direction,
+					step,
+					isScrollingDocument,
+					autoScroll?.margin
+				);
 		}
 	}
 
@@ -717,51 +859,54 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		element: HTMLElement,
 		action: 'ptr-drop' | 'ptr-cancel' | 'kbd-drop' | 'kbd-cancel'
 	) {
-		if (
-			!rootState.draggedItem ||
-			(action.startsWith('ptr') && rootState.dragState === 'ptr-drop') ||
-			(action.startsWith('kbd') && rootState.dragState === 'kbd-drop')
-		)
-			return;
+		if (!rootState.draggedItem || isDropping) return;
 
-		isPointerReleased = true;
-		scrollSpeed = { x: 0, y: 0 };
-		if (rafId) {
-			cancelAnimationFrame(rafId);
-			rafId = null; // Required on mobile when transition duration is `0ms` and `rafId` is not cleared during `pointermove`.
+		isDropping = true;
+		autoScroll?.stop();
+		if (pointerMoveRafId) {
+			cancelAnimationFrame(pointerMoveRafId);
+			pointerMoveRafId = null; // Required on mobile when transition duration is `0ms` and `rafId` is not cleared during `pointermove`.
+		}
+		if (scrollRafId) {
+			cancelAnimationFrame(scrollRafId);
+			scrollRafId = null;
 		}
 
 		if (action === 'ptr-drop') {
-			if (!rootState.isBetweenBounds && canRemoveOnDropOut) rootState.targetItem = null;
+			if (!rootState.isWithinBounds && canRemoveOnDropOut) rootState.targetItem = null;
 			await tick();
-			rootState.ghostState =
-				!rootState.isBetweenBounds && canRemoveOnDropOut
-					? 'ptr-remove'
+			rootState.dragState =
+				!rootState.isWithinBounds && canRemoveOnDropOut
+					? 'ptr-removing'
 					: _transition.duration > 0
-						? 'ptr-predrop'
-						: 'ptr-drop';
-			// Wait until the CSS transform in <SortableListGhost> that
-			// depends on `ptr-predrop` has been set before continuing.
-			afterPaint(_transition.duration, async () => {
-				if (rootState.ghostState === 'ptr-predrop') {
+						? 'ptr-drop-starting'
+						: 'ptr-dropping';
+			if (isPointerStartingDrop) {
+				// Wait until the CSS transform in <SortableListItem> that
+				// depends on `ptr-drop-starting` has been set before continuing.
+				afterPaint(_transition.duration, async () => {
 					await tick();
-					rootState.ghostState = 'ptr-drop';
-				}
-				rootState.dragState = 'ptr-drop';
-			});
+					rootState.dragState = 'ptr-dropping';
+				});
+			}
 		} else if (action === 'ptr-cancel') {
+			// Release the peer list so the dragged item returns to its list.
+			if (crossList) crossList.targetList = null;
 			await tick();
 			rootState.targetItem = rootState.draggedItem;
-			if (rootState.ghostState !== 'ptr-remove') rootState.ghostState = 'ptr-drop';
-			rootState.dragState = 'ptr-cancel';
+			rootState.isWithinBounds = true;
+			rootState.dragState = 'ptr-canceling';
 		}
 
 		if (action === 'kbd-drop') {
 			await tick();
-			rootState.dragState = 'kbd-drop';
+			rootState.dragState = 'kbd-dropping';
 		} else if (action === 'kbd-cancel') {
+			// Release the peer list so the dragged item returns to its list.
+			if (crossList) crossList.targetList = null;
 			await tick();
-			rootState.dragState = 'kbd-cancel';
+			rootState.targetItem = rootState.draggedItem;
+			rootState.dragState = 'kbd-canceling';
 		}
 
 		const draggedIndex = getIndex(rootState.draggedItem);
@@ -769,7 +914,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 
 		if (action === 'ptr-drop') {
 			// Ensure finalizePointerAndKeyboardDrop() runs in the
-			// same frame as the `ptr-drop` state changes above.
+			// same frame as the `ptr-dropping` state changes above.
 			afterPaint(_transition.duration, () =>
 				finalizePointerAndKeyboardDrop(element, action, draggedIndex, targetIndex)
 			);
@@ -784,26 +929,37 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		draggedIndex: number,
 		targetIndex: number | null
 	) {
+		if (isDestroyed) return;
+
 		ondrop?.({
 			deviceType: action.startsWith('ptr') ? 'pointer' : 'keyboard',
+			sourceList: ref!,
+			sourceListId: id,
+			sourceListIndex: index,
 			draggedItem: rootState.draggedItem!,
 			draggedItemId: rootState.draggedItem!.id,
 			draggedItemIndex: draggedIndex,
 			targetItem: rootState.targetItem,
 			targetItemId: rootState.targetItem ? rootState.targetItem.id : null,
 			targetItemIndex: targetIndex,
-			isBetweenBounds: rootState.isBetweenBounds,
+			isWithinBounds: rootState.isWithinBounds,
 			canRemoveOnDropOut: canRemoveOnDropOut || false,
+			isCanceled: action.endsWith('cancel'),
+			...getPeerTargetFields(crossList, rootState),
 		});
 
-		if (_transition.duration > 0) {
+		const dropDuration = Math.max(
+			_transition.duration,
+			crossList?.targetList?.state.props.transition?.duration ?? 0
+		);
+
+		if (dropDuration > 0) {
 			let isResolved = false;
 			function finalizeDrop(shouldHandleDragEnd = true) {
 				if (isResolved) return;
 
 				isResolved = true;
-				skipDragEnd = null;
-				element?.removeEventListener('transitionend', handleTransitionEnd);
+				rootState.interruptDropTransition = null;
 				if (transitionTimeoutId) {
 					clearTimeout(transitionTimeoutId);
 					transitionTimeoutId = null;
@@ -812,14 +968,22 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 				if (shouldHandleDragEnd) handlePointerAndKeyboardDragEnd(action);
 			}
 
-			skipDragEnd = () => finalizeDrop(false);
+			rootState.interruptDropTransition = async () => {
+				// Prevent the pending timeout from triggering `handlePointerAndKeyboardDragEnd()`,
+				// then settle the drop right away.
+				finalizeDrop(false);
+				getDropAnimations(element, ref!, crossList).forEach((animation) => animation.finish());
+				await handlePointerAndKeyboardDragEnd(action);
+			};
 
-			function handleTransitionEnd(e: TransitionEvent) {
-				if (e.propertyName === 'transform') finalizeDrop();
+			function startDropTimer() {
+				if (isResolved) return;
+				const TRANSITION_END_BUFFER = 32; // ~2 frames
+				transitionTimeoutId = setTimeout(finalizeDrop, dropDuration + TRANSITION_END_BUFFER);
 			}
 
-			element?.addEventListener('transitionend', handleTransitionEnd);
-			transitionTimeoutId = setTimeout(finalizeDrop, _transition.duration + 100);
+			if (action === 'ptr-drop' && _transition.duration > 0) startDropTimer();
+			else afterPaint(dropDuration, startDropTimer);
 		} else {
 			handlePointerAndKeyboardDragEnd(action);
 		}
@@ -828,25 +992,48 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 	async function handlePointerAndKeyboardDragEnd(
 		action: 'ptr-drop' | 'ptr-cancel' | 'kbd-drop' | 'kbd-cancel'
 	) {
-		if (!rootState.draggedItem) return;
+		isDropping = false;
+		pointerSession = endPointerSession(pointerSession);
+
+		if (isDestroyed || !rootState.draggedItem) return;
+
+		scrollEventTarget = removeScrollListener(scrollEventTarget, handleScroll);
+		if (scrollRafId) {
+			cancelAnimationFrame(scrollRafId);
+			scrollRafId = null;
+		}
 
 		const draggedItem = rootState.draggedItem;
 		const targetItem = rootState.targetItem;
+		const peerTargetFields = getPeerTargetFields(crossList, rootState);
 
-		rootState.ghostState = 'idle';
+		// Svelte does not retain focus when elements are moved (even when keyed), so we’ll store the
+		// focused element inside the list before `ondragend` lets the consumer sort the items.
+		// https://github.com/sveltejs/svelte/issues/3973
+		const { activeElement } = document;
+		const focusedElement = ref!.contains(activeElement) ? activeElement : null;
+
+		// Return their transitions back to the items that shifted out of sight.
+		rootState.visibleRange = null;
+		crossList?.end(rootState, action.endsWith('cancel'));
 		rootState.dragState = 'idle';
+		removeFixedOriginProbe(ref!);
 
 		ondragend?.({
 			deviceType: action.startsWith('ptr') ? 'pointer' : 'keyboard',
+			sourceList: ref!,
+			sourceListId: id,
+			sourceListIndex: index,
 			draggedItem,
 			draggedItemId: draggedItem.id,
 			draggedItemIndex: getIndex(draggedItem),
 			targetItem,
 			targetItemId: targetItem ? targetItem.id : null,
 			targetItemIndex: targetItem ? getIndex(targetItem) : null,
-			isBetweenBounds: rootState.isBetweenBounds,
+			isWithinBounds: rootState.isWithinBounds,
 			canRemoveOnDropOut: canRemoveOnDropOut || false,
 			isCanceled: action.endsWith('cancel'),
+			...peerTargetFields,
 		});
 
 		if (typeof pointerId === 'number' && draggedItem?.hasPointerCapture(pointerId))
@@ -857,61 +1044,103 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		rootState.draggedItem = null;
 		rootState.targetItem = null;
 		rootState.itemRects = null;
-		rootState.isBetweenBounds = true;
+		rootState.isWithinBounds = true;
+
+		// Wait for the sorted items to be updated before restoring focus.
+		await tick();
+		restoreFocus(focusedElement, crossList?.crossingItemId ?? null);
 	}
 
-	function interruptDropTransition(
-		element: HTMLElement | null | undefined,
-		action: 'ptr-drop' | 'ptr-cancel' | 'kbd-drop' | 'kbd-cancel'
-	) {
-		// Prevent the pending `transitionend`/timeout from triggering handlePointerAndKeyboardDragEnd().
-		skipDragEnd?.();
-		element?.getAnimations().forEach((animation) => animation.finish());
+	// Interrupt any ongoing drop transition so the user can immediately start a new drag,
+	// regardless of whether it’s finishing a pointer or a keyboard interaction.
+	async function interruptDropTransition(e: PointerEvent | KeyboardEvent) {
+		const droppingRootState = rootState.interruptDropTransition
+			? rootState
+			: crossList?.getPeerLists(rootState).find((peer) => peer.state.interruptDropTransition)
+					?.state;
+		if (!droppingRootState?.interruptDropTransition) return;
 
-		handlePointerAndKeyboardDragEnd(action);
+		e.preventDefault();
+		// Wait for the interrupted drop to fully end: `ondragend` lets the consumer re-sort its items and
+		// focus is restored on the moved item, so `getItemRects()` and `document.activeElement` are reliable.
+		await droppingRootState.interruptDropTransition();
+	}
+
+	// `focusout` is preferred over `blur` since it detects the loss of focus
+	// on the current element and it’s descendants too.
+	async function handleFocusOut(e: FocusEvent) {
+		const relatedTarget = e.relatedTarget as HTMLElement | null;
+		if (relatedTarget?.closest('.ssl-root') !== rootState.ref || rootState.ref === relatedTarget) {
+			await tick();
+			const { activeElement } = document;
+			if (activeElement !== rootState.ref && activeElement?.closest('.ssl-root') === rootState.ref)
+				return;
+			liveText = '';
+		}
 	}
 
 	function handleContextMenu(e: MouseEvent) {
-		if (rootState.dragState !== 'idle') {
+		if (!isIdle) {
 			e.preventDefault();
 		}
 	}
 </script>
 
-<!-- svelte-ignore a11y_role_supports_aria_props -->
+<!-- The roving tabindex is the keyboard drag model, and it stays in place for `role="list"` too. -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <ul
 	bind:this={ref}
+	{id}
 	class={classes}
-	style:pointer-events={rootState.focusedItem ? 'none' : 'auto'}
 	style:--ssl-gap="{gap}px"
 	style:--ssl-wrap={hasWrapping ? 'wrap' : 'nowrap'}
 	style:--ssl-transition-duration="{_transition.duration}ms"
 	style:--ssl-transition-easing={_transition.easing}
+	data-list-id={id}
+	data-list-index={index}
+	data-drag-state={rootState.dragState}
 	data-has-locked-axis={hasLockedAxis}
-	data-has-boundaries={hasBoundaries}
+	data-has-bounds={hasBounds}
 	data-can-clear-on-drag-out={canClearOnDragOut}
 	data-can-remove-on-drop-out={canRemoveOnDropOut}
+	data-is-group-dragging={crossList
+		? group === crossList.sourceList?.group && crossList.sourceList?.state.dragState !== 'idle'
+		: undefined}
+	data-is-source={group ? rootState.isSource : undefined}
+	data-is-target={group ? rootState.isTarget : undefined}
+	data-is-nested={isNested}
 	data-is-locked={isLocked}
 	data-is-disabled={isDisabled}
-	tabindex="0"
-	role="listbox"
+	tabindex={tabIndex}
+	role={hasNestedLists ? 'list' : 'listbox'}
 	aria-orientation={direction}
 	aria-disabled={isDisabled}
 	aria-label={restProps['aria-label'] || undefined}
 	aria-labelledby={restProps['aria-labelledby'] || undefined}
 	aria-description={!restProps['aria-describedby']
-		? restProps['aria-description'] ||
-			'Press the arrow keys to move through the list items. Press Space to start dragging an item. When dragging, use the arrow keys to move the item around. Press Space again to drop the item, or Escape to cancel.'
+		? restProps['aria-description'] || getDefaultAriaDescription(group, direction, hasNestedLists)
 		: undefined}
 	aria-describedby={restProps['aria-describedby'] || undefined}
-	aria-activedescendant={rootState.focusedItem ? rootState.focusedItem.id : undefined}
+	aria-activedescendant={!hasNestedLists && rootState.focusedItem
+		? rootState.focusedItem.id
+		: undefined}
 	onpointerdown={handlePointerDown}
 	onkeydown={handleKeyDown}
+	onfocusout={handleFocusOut}
 	oncontextmenu={handleContextMenu}
-	onitemfocusout={(event) => handlePointerAndKeyboardDrop(event.detail.item, 'kbd-cancel')}
+	onitemfocusout={(event) => {
+		if (event.detail.item.closest('.ssl-root') !== ref) return;
+		if (isKeyboardDrag) handlePointerAndKeyboardDrop(event.detail.item, 'kbd-cancel');
+	}}
 >
 	{#if children}
 		{@render children()}
+		{#if rootState.isTarget && crossList?.sourceList?.draggedItemId}
+			<SortableListPlaceholder
+				id={crossList.sourceList.draggedItemId}
+				index={getItems(ref).length ?? 0}
+			/>
+		{/if}
 	{:else}
 		<p>
 			To display your list, put a few <code>&lt;SortableList.Item&gt;</code> inside your
@@ -919,7 +1148,6 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		</p>
 	{/if}
 </ul>
-<SortableListGhost bind:ref={ghostRef} />
 <div class="ssl-live-region" aria-live="assertive" aria-atomic="true">{liveText}</div>
 
 <style>
@@ -930,31 +1158,32 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 
 	.ssl-root {
 		display: flex;
-		flex-wrap: var(--ssl-wrap);
+		flex-wrap: var(--ssl-wrap, nowrap);
+		/* WCAG 2.5.5 minimum touch target size. */
+		min-height: var(--ssl-min-height, 44px);
 		padding-inline-start: 0;
-		margin: calc(var(--ssl-gap) / 2 * -1);
-		touch-action: none;
+		margin: calc(var(--ssl-gap, 12px) / 2 * -1);
+
+		/* Prevent touch gestures during a pointer drag. */
+		&[data-drag-state*='ptr'] {
+			touch-action: none;
+		}
 
 		&[aria-orientation='vertical'] {
 			flex-direction: column;
 
 			&[data-can-remove-on-drop-out='true']
-				:global(.ssl-item[data-drag-state*='ptr'][data-is-between-bounds='false']) {
-				margin: 0 calc(var(--ssl-gap) / 2);
+				> :global(.ssl-item[data-drag-state*='ptr'][data-is-within-bounds='false']) {
+				margin: 0 calc(var(--ssl-gap, 12px) / 2);
 			}
 		}
 
 		&[aria-orientation='horizontal'] {
 			flex-direction: row;
 
-			&[data-can-remove-on-drop-out='true'] :global(.ssl-item[data-is-between-bounds='false']) {
-				margin: calc(var(--ssl-gap) / 2) 0;
+			&[data-can-remove-on-drop-out='true'] > :global(.ssl-item[data-is-within-bounds='false']) {
+				margin: calc(var(--ssl-gap, 12px) / 2) 0;
 			}
-		}
-
-		&[data-can-remove-on-drop-out='true']
-			:global(.ssl-item[data-is-ghost='false'][data-drag-state*='ptr']) {
-			overflow: hidden;
 		}
 	}
 

@@ -1,4 +1,5 @@
-import type { SortableList } from '$lib/index.js';
+import type { SortableList } from '#lib/index.js';
+import { toKebabCase } from './utils.js';
 
 export const defaultRootProps: SortableList.RootProps = {
 	gap: 12,
@@ -10,17 +11,32 @@ export const defaultRootProps: SortableList.RootProps = {
 	},
 	hasWrapping: false,
 	hasLockedAxis: false,
-	hasBoundaries: false,
+	hasBounds: false,
 	canClearOnDragOut: false,
 	canRemoveOnDropOut: false,
 	isLocked: false,
 	isDisabled: false,
 };
 
+export function getDefaultLists(lists: { title: string; length: number }[]) {
+	return lists.map((list) => ({
+		id: toKebabCase(list.title),
+		title: list.title,
+		items: getLabeledItems(list.title, list.length),
+	}));
+}
+
 export function getDefaultItems(length: number): SortableList.ItemData[] {
 	return Array.from({ length }, (_, i) => ({
 		id: `list-item-${i + 1}`,
 		text: `List Item ${i + 1}`,
+	}));
+}
+
+function getLabeledItems(label: string, length: number): SortableList.ItemData[] {
+	return Array.from({ length }, (_, i) => ({
+		id: `${toKebabCase(label)}-item-${i + 1}`,
+		text: `${label} Item ${i + 1}`,
 	}));
 }
 
@@ -83,11 +99,16 @@ export function getInteractiveItems(): SortableList.ItemData[] {
 		{
 			id: 'list-item-5',
 			text: 'List Item 5',
-			type: 'button',
+			type: 'radio',
 		},
 		{
 			id: 'list-item-6',
 			text: 'List Item 6',
+			type: 'button',
+		},
+		{
+			id: 'list-item-7',
+			text: 'List Item 7',
 			type: 'a',
 		},
 	];

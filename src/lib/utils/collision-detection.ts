@@ -1,4 +1,4 @@
-import type { ItemRect } from '$lib/types/index.js';
+import type { ItemRect } from '#lib/types/data-extraction.js';
 
 export function areColliding(a: DOMRect | ItemRect, b: DOMRect | ItemRect) {
 	return a.right > b.x && a.x < b.right && a.bottom > b.y && a.y < b.bottom;
@@ -11,26 +11,43 @@ function getDistanceBetweenCenters(a: DOMRect | ItemRect, b: DOMRect | ItemRect)
 	return Math.sqrt(dx * dx + dy * dy);
 }
 
-function isCenterCrossed(ghostRect: DOMRect, itemRect: ItemRect) {
+export function isCenterCrossed(draggedRect: DOMRect, itemRect: ItemRect) {
 	const itemCenterX = itemRect.x + itemRect.width / 2;
 	const itemCenterY = itemRect.y + itemRect.height / 2;
 
-	const hasCrossedX = ghostRect.left < itemCenterX && ghostRect.right > itemCenterX;
-	const hasCrossedY = ghostRect.top < itemCenterY && ghostRect.bottom > itemCenterY;
+	const hasCrossedX = draggedRect.left < itemCenterX && draggedRect.right > itemCenterX;
+	const hasCrossedY = draggedRect.top < itemCenterY && draggedRect.bottom > itemCenterY;
 
 	return hasCrossedX && hasCrossedY;
 }
 
-export function getCollidingItemRect(ghostRect: DOMRect, itemRects: ItemRect[]) {
-	const collidingItems = itemRects.filter((itemRect) => isCenterCrossed(ghostRect, itemRect));
+export function getCollidingItemRect(draggedRect: DOMRect, itemRects: ItemRect[]) {
+	const collidingItems = itemRects.filter((itemRect) => isCenterCrossed(draggedRect, itemRect));
 
 	if (collidingItems.length <= 1) return collidingItems[0];
 
 	return collidingItems.reduce((closest, current) => {
-		const closestDist = getDistanceBetweenCenters(ghostRect, closest);
-		const currentDist = getDistanceBetweenCenters(ghostRect, current);
+		const closestDist = getDistanceBetweenCenters(draggedRect, closest);
+		const currentDist = getDistanceBetweenCenters(draggedRect, current);
 		return currentDist < closestDist ? current : closest;
 	});
+}
+
+export function getClosestItemRect(draggedRect: DOMRect, itemRects: ItemRect[]) {
+	if (itemRects.length === 0) return null;
+
+	let closestItemRect: ItemRect | undefined;
+	let closestDistance = Infinity;
+
+	for (const itemRect of itemRects) {
+		const distance = getDistanceBetweenCenters(draggedRect, itemRect);
+		if (distance < closestDistance) {
+			closestDistance = distance;
+			closestItemRect = itemRect;
+		}
+	}
+
+	return closestItemRect;
 }
 
 export function keepWithinBounds(

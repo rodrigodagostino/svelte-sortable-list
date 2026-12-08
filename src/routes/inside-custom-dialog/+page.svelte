@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { SortableList, removeItem, sortItems } from '$lib/index.js';
+	import { SortableList, removeItem, sortItems } from '#lib/index.js';
 	import { defaultRootProps, getDefaultItems } from '../fixtures.js';
 	import layoutState from '../states.svelte.js';
-	import '$lib/styles.css';
+	import '#lib/styles.css';
 
 	let items = $state(getDefaultItems(5));
 	let isDialogOpen = $state(false);
@@ -13,8 +13,8 @@
 	});
 
 	function handleDrop(e: SortableList.RootEvents['ondrop']) {
-		const { draggedItemIndex, isBetweenBounds, canRemoveOnDropOut } = e;
-		if (!isBetweenBounds && canRemoveOnDropOut) items = removeItem(items, draggedItemIndex);
+		const { draggedItemIndex, isWithinBounds, canRemoveOnDropOut } = e;
+		if (!isWithinBounds && canRemoveOnDropOut) items = removeItem(items, draggedItemIndex);
 	}
 
 	function handleDragEnd(e: SortableList.RootEvents['ondragend']) {
@@ -125,7 +125,6 @@
 		padding: 5rem 4rem;
 		background-color: var(--ssl-gray-100);
 		box-shadow: var(--ssl-box-shadow-4);
-		overflow: auto;
 		z-index: 1;
 	}
 

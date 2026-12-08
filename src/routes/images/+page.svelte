@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { SortableList, removeItem, sortItems } from '$lib/index.js';
+	import { SortableList, removeItem, sortItems } from '#lib/index.js';
 	import { defaultRootProps } from '../fixtures.js';
 	import layoutState from '../states.svelte.js';
-	import '$lib/styles.css';
+	import '#lib/styles.css';
 
 	let items = $state([
 		{
@@ -122,8 +122,8 @@
 	});
 
 	function handleDrop(e: SortableList.RootEvents['ondrop']) {
-		const { draggedItemIndex, isBetweenBounds, canRemoveOnDropOut } = e;
-		if (!isBetweenBounds && canRemoveOnDropOut) items = removeItem(items, draggedItemIndex);
+		const { draggedItemIndex, isWithinBounds, canRemoveOnDropOut } = e;
+		if (!isWithinBounds && canRemoveOnDropOut) items = removeItem(items, draggedItemIndex);
 	}
 
 	function handleDragEnd(e: SortableList.RootEvents['ondragend']) {
@@ -156,13 +156,12 @@
 			align-items: center;
 		}
 
-		& .ssl-item[data-drag-state*='ptr-drag'] .ssl-item-image {
+		& .ssl-placeholder .ssl-item-image {
 			opacity: 0.5;
 		}
 	}
 
-	:global(.ssl-item[data-drag-state*='ptr-drag'][data-is-ghost='true'] .ssl-item-image),
-	:global(.ssl-item[data-drag-state*='kbd-drag'] .ssl-item-image) {
+	:global(.ssl-item[data-drag-state*='drag'] .ssl-item-image) {
 		box-shadow: var(--ssl-box-shadow-2);
 		transform: rotate3d(0, 0, 1, -10deg);
 	}
@@ -174,8 +173,8 @@
 		object-fit: cover;
 		transform: rotate3d(0, 0, 0, 0deg);
 		transition:
-			box-shadow var(--ssl-transition-duration),
-			transform var(--ssl-transition-duration),
-			opacity var(--ssl-transition-duration);
+			box-shadow var(--ssl-transition-duration, 320ms),
+			transform var(--ssl-transition-duration, 320ms),
+			opacity var(--ssl-transition-duration, 320ms);
 	}
 </style>

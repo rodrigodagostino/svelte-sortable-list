@@ -1,4 +1,19 @@
-import type { ItemRect } from '$lib/types/index.js';
+import type { SortableListRootState as RootState } from '#lib/states/index.js';
+import type { ItemRect } from '#lib/types/data-extraction.js';
+
+/**
+ * Converts a viewport coordinate into the `left`/`top` value that places a `position: fixed`
+ * element there. Both match (`fixedOrigin` is `null`) unless an ancestor establishes a containing
+ * block (`transform`, `filter`, `contain`, `will-change`, …), in which case `fixedOrigin` is where
+ * that block’s origin sits in the viewport (see `getFixedOrigin()`).
+ */
+export function toFixedPosition(
+	axis: 'x' | 'y',
+	value: number,
+	fixedOrigin: RootState['fixedOrigin']
+) {
+	return fixedOrigin ? value - fixedOrigin[axis] : value;
+}
 
 const MATRIX_REGEX = /matrix.*\((.+)\)/;
 

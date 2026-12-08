@@ -19,8 +19,11 @@
 	--ssl-black: #15151a;
 	--ssl-black-rich: #000;
 
-	--ssl-rose-300: #fda4af;
-	--ssl-rose-400: #fb7185;
+	/* Thank you, TailwindCSS :) */
+	/* https://tailwindcss.com/docs/colors */
+	--ssl-rose-200: oklch(89.2% 0.058 10.001);
+	--ssl-rose-300: oklch(81% 0.117 11.638);
+	--ssl-rose-400: oklch(71.2% 0.194 13.428);
 
 	--ssl-box-shadow-1:
 		0 1px 1px rgba(54, 57, 90, 0.1), 0 2px 2px rgba(54, 57, 90, 0.1),
@@ -41,8 +44,10 @@
 }
 
 .ssl-root {
-	border-radius: 0.625rem;
-	outline-offset: calc(var(--ssl-gap) / 2 * -1 + 0.125rem);
+	--ssl-border-radius: 0.375rem;
+	--ssl-outline-offset: calc(var(--ssl-gap, 12px) / 2 * -1 + 0.125rem);
+	border-radius: calc(var(--ssl-border-radius) - var(--ssl-outline-offset));
+	outline-offset: var(--ssl-outline-offset);
 }
 
 .ssl-root:focus-visible,
@@ -54,12 +59,30 @@
 	border-radius: 0.25rem;
 	outline-offset: 0.125rem;
 
-	&[data-is-ghost="false"][data-drag-state*="ptr"] .ssl-item-content {
+	&[data-drag-state*="drag"] > .ssl-item-content {
+		box-shadow:
+			inset 0 0 0 0.0625rem var(--ssl-gray-300),
+			var(--ssl-box-shadow-1);
+	}
+
+	&[aria-disabled="true"] > .ssl-item-content {
+		opacity: 0.5;
+	}
+}
+
+.ssl-placeholder {
+	& > .ssl-item-content {
 		opacity: 0.5;
 
 		& > * {
 			opacity: 0;
 		}
+	}
+
+	&[data-drag-state="ptr-dropping"] > .ssl-item-content,
+	&[data-drag-state="ptr-canceling"] > .ssl-item-content {
+		opacity: 0;
+		transition: opacity calc(var(--ssl-transition-duration, 320ms) / 2) ease-in;
 	}
 }
 
@@ -78,49 +101,40 @@
 	text-transform: uppercase;
 	box-shadow: inset 0 0 0 0.0625rem var(--ssl-gray-300);
 	opacity: 1;
-	transition: box-shadow calc(var(--ssl-transition-duration) / 3 * 2);
+	transition:
+		background-color calc(var(--ssl-transition-duration, 320ms) / 3 * 2),
+		box-shadow calc(var(--ssl-transition-duration, 320ms) / 3 * 2);
 }
 
 .ssl-item-content__text {
 	margin: 0.625rem auto;
 }
 
-.ssl-item[aria-disabled="true"] .ssl-item-content {
-	opacity: 0.5;
-}
-
-.ssl-item[data-drag-state*="ptr-drag"][data-is-ghost="true"] .ssl-item-content,
-.ssl-item[data-drag-state*="kbd-drag"] .ssl-item-content {
-	box-shadow:
-		inset 0 0 0 0.0625rem var(--ssl-gray-300),
-		var(--ssl-box-shadow-1);
-}
-
-.ssl-item-handle,
-.ssl-item-remove {
+.ssl-handle,
+.ssl-remover {
 	flex-shrink: 0;
 	display: flex;
 	padding: 0.5rem;
 	color: var(--ssl-gray-400);
 	border: none;
 	border-radius: 0.25rem;
-	transition: background-color calc(var(--ssl-transition-duration) / 3 * 2);
+	transition: background-color calc(var(--ssl-transition-duration, 320ms) / 3 * 2);
 }
 
-.ssl-item[data-is-ghost="false"] .ssl-item-handle:hover,
-.ssl-item-remove:focus,
-.ssl-item-remove:hover,
-.ssl-item[data-is-ghost="true"][data-drag-state="idle"] .ssl-item-handle,
-.ssl-item[data-is-ghost="true"][data-drag-state*="ptr-drag"] .ssl-item-handle {
-	background-color: var(--ssl-gray-150);
+.ssl-handle:hover,
+.ssl-item[data-drag-state*="ptr"] > * > .ssl-handle,
+.ssl-item[data-drag-state*="ptr"] > * > * > .ssl-handle,
+.ssl-remover:focus,
+.ssl-remover:hover {
+	background-color: hsl(from var(--ssl-gray-500) h s l / 0.2);
 	color: var(--ssl-gray-700);
 }
 
-.ssl-item-handle {
+.ssl-handle {
 	margin-inline-start: -1rem;
 }
 
-.ssl-item-remove {
+.ssl-remover {
 	margin-inline-end: -1rem;
 }
 
@@ -128,35 +142,25 @@
  * canRemoveOnDropOut
  */
 .ssl-root[data-can-remove-on-drop-out="true"] {
-	& .ssl-item[data-drag-state*="ptr"][data-is-between-bounds="true"] .ssl-item-content {
-		transition: opacity calc(var(--ssl-transition-duration) / 3 * 2) ease-out
-			calc(var(--ssl-transition-duration) / 3);
+	&
+		> .ssl-placeholder:has(+ .ssl-item[data-drag-state*="ptr"][data-is-within-bounds="true"])
+		> .ssl-item-content {
+		transition: opacity calc(var(--ssl-transition-duration, 320ms) / 2) ease-out
+			calc(var(--ssl-transition-duration, 320ms) / 2);
 	}
 
-	& .ssl-item[data-drag-state*="ptr"][data-is-between-bounds="false"] .ssl-item-content {
+	&
+		> .ssl-placeholder:has(+ .ssl-item[data-drag-state*="ptr"][data-is-within-bounds="false"])
+		> .ssl-item-content {
 		opacity: 0;
-		transition: opacity calc(var(--ssl-transition-duration) / 3) ease-in;
+		transition: opacity calc(var(--ssl-transition-duration, 320ms) / 3) ease-in;
 	}
-}
 
-.ssl-ghost[data-can-remove-on-drop-out="true"] .ssl-item-content {
-	transition:
-		background-color calc(var(--ssl-transition-duration) / 3 * 2),
-		box-shadow calc(var(--ssl-transition-duration) / 3 * 2),
-		opacity var(--ssl-transition-duration);
-}
-
-.ssl-ghost[data-can-remove-on-drop-out="true"]
-	.ssl-item[data-drag-state="ptr-drop"][data-is-between-bounds="false"]
-	.ssl-item-content {
-	opacity: 0;
-}
-
-.ssl-ghost[data-can-remove-on-drop-out="true"]
-	.ssl-item[data-is-between-bounds="false"]
-	.ssl-item-content {
-	background-color: var(--ssl-rose-300);
-	box-shadow:
-		inset 0 0 0 0.0625rem var(--ssl-rose-400),
-		var(--ssl-box-shadow-1);
+	& > .ssl-item[data-is-within-bounds="false"] > .ssl-item-content {
+		background-color: var(--ssl-rose-300);
+		box-shadow:
+			inset 0 0 0 0.0625rem var(--ssl-rose-400),
+			var(--ssl-box-shadow-1);
+		text-decoration-line: line-through;
+	}
 }
