@@ -1,19 +1,16 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { SortableList, removeItem, sortItems } from '#lib/index.js';
 	import { autoScroll } from '#lib/modules/index.js';
-	import { defaultRootProps, getDefaultItems } from '../fixtures.js';
-	import layoutState from '../states.svelte.js';
+	import { getDefaultItems } from '../fixtures.js';
+	import { getLayoutState } from '../states.svelte.js';
 	import '#lib/styles.css';
+
+	const layoutState = getLayoutState();
 
 	let dialogRef: HTMLDialogElement | undefined = $state();
 	let dialogInnerRef: HTMLDivElement | undefined = $state();
 
 	let items = $state(getDefaultItems(100));
-
-	onMount(() => {
-		layoutState.props = { ...defaultRootProps };
-	});
 
 	function handleDrop(e: SortableList.RootEvents['ondrop']) {
 		const { draggedItemIndex, isWithinBounds, canRemoveOnDropOut } = e;

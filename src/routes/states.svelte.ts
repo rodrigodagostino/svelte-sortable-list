@@ -1,5 +1,6 @@
-import { defaultRootProps } from './fixtures.js';
+import { createContext } from 'svelte';
+import type { SortableListRootProps } from '#lib/types/index.js';
 
-const layoutState = $state({ props: defaultRootProps });
-
-export default layoutState;
+export const [getLayoutState, setLayoutState] = createContext<{
+	readonly props: SortableListRootProps;
+}>();

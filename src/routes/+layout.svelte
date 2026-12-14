@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { version } from '$app/env';
 	import { page } from '$app/state';
-	import layoutState from './states.svelte.js';
+	import { setLayoutState } from './states.svelte.js';
+	import { defaultRootProps } from './fixtures.js';
 	import { toKebabCase } from './utils.js';
-	import type { SortableListRootProps as RootProps } from '#lib/types/props.js';
 	import '@fontsource/rubik/400.css';
 	import '@fontsource/rubik/600.css';
 	import '@fontsource/jetbrains-mono/400.css';
@@ -16,6 +16,14 @@
 	let { children }: Props = $props();
 	let isMenuExpanded = $state(false);
 	let isControlsExpanded = $state(false);
+
+	let listProps = $derived({ ...defaultRootProps, ...page.data.listProps });
+
+	setLayoutState({
+		get props() {
+			return listProps;
+		},
+	});
 
 	const links = [
 		{ text: 'Basic', path: '/' },
@@ -55,7 +63,7 @@
 	];
 
 	const controls = $derived(
-		Object.entries(layoutState.props).map(([key, value]) => ({
+		Object.entries(listProps).map(([key, value]) => ({
 			label: key,
 			type:
 				key === 'gap' || key === 'delay'
@@ -75,7 +83,7 @@
 	function handleFieldChange(e: Event) {
 		const target = e.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 		const { type, name, value } = target;
-		layoutState.props[name as keyof RootProps] =
+		const nextValue =
 			type === 'checkbox'
 				? (target as HTMLInputElement).checked
 				: type === 'number'
@@ -83,6 +91,7 @@
 					: type === 'textarea'
 						? JSON.parse(value)
 						: value;
+		listProps = { ...listProps, [name]: nextValue };
 	}
 </script>
 
@@ -272,7 +281,7 @@
 										{id}
 										type="checkbox"
 										name={label}
-										checked={value}
+										checked={value === true}
 										onchange={handleFieldChange}
 									/>
 								{/if}

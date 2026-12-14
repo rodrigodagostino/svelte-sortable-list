@@ -3,9 +3,11 @@
 	import { page } from '$app/state';
 	import { SortableList, insertItem, removeItem, sortItems } from '#lib/index.js';
 	import { autoScroll, crossList } from '#lib/modules/index.js';
-	import { defaultRootProps, getDefaultLists } from '../fixtures.js';
-	import layoutState from '../states.svelte.js';
+	import { getDefaultLists } from '../fixtures.js';
+	import { getLayoutState } from '../states.svelte.js';
 	import '#lib/styles.css';
+
+	const layoutState = getLayoutState();
 
 	/**
 	 * Benchmark fixture driven by `benchmarking/run.mjs`. Tuned through the query string (read once, reload
@@ -20,7 +22,6 @@
 	const count = Number(params.get('count') ?? 500);
 	const listCount = Math.max(1, Number(params.get('lists') ?? 1));
 	const hasScrollContainer = params.get('scroll') === 'container';
-	const duration = Number(params.get('duration') ?? defaultRootProps.transition?.duration ?? 320);
 	const hasHandle = params.get('handle') === '1';
 	const hasRemover = params.get('remover') === '1';
 
@@ -46,11 +47,6 @@
 	}
 
 	onMount(() => {
-		layoutState.props = {
-			...defaultRootProps,
-			transition: { ...defaultRootProps.transition, duration },
-		};
-
 		window.addEventListener('pointerup', () => record('pointerup'), true);
 		window.addEventListener('keydown', (e) => record('keydown', e.key), true);
 		(window as unknown as { __ssl: unknown }).__ssl = {

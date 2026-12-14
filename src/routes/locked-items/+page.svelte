@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { SortableList, removeItem, sortItems } from '#lib/index.js';
-	import { defaultRootProps, getDefaultItems, getLockedItems } from '../fixtures.js';
-	import layoutState from '../states.svelte.js';
+	import { getDefaultItems, getLockedItems } from '../fixtures.js';
+	import { getLayoutState } from '../states.svelte.js';
 	import '#lib/styles.css';
+
+	const layoutState = getLayoutState();
 
 	const defaultItems = getDefaultItems(3);
 	const lockedItems = getLockedItems(2);
@@ -14,10 +15,6 @@
 		defaultItems[1],
 		defaultItems[2],
 	]);
-
-	onMount(() => {
-		layoutState.props = { ...defaultRootProps };
-	});
 
 	function handleDrop(e: SortableList.RootEvents['ondrop']) {
 		const { draggedItemIndex, isWithinBounds, canRemoveOnDropOut } = e;

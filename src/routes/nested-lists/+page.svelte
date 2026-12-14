@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { SortableList, insertItem, removeItem, sortItems } from '#lib/index.js';
 	import { autoScroll, crossList } from '#lib/modules/index.js';
-	import { defaultRootProps, getDefaultLists } from '../fixtures.js';
-	import layoutState from '../states.svelte.js';
+	import { getDefaultLists } from '../fixtures.js';
+	import { getLayoutState } from '../states.svelte.js';
 	import '#lib/styles.css';
 	import SortableListIcon from '#lib/components/SortableListIcon.svelte';
+
+	const layoutState = getLayoutState();
 
 	let lists = $state(
 		getDefaultLists([
@@ -14,10 +15,6 @@
 			{ title: 'Done', length: 4 },
 		])
 	);
-
-	onMount(() => {
-		layoutState.props = { ...defaultRootProps };
-	});
 
 	function handleListsDragEnd(e: SortableList.RootEvents['ondragend']) {
 		const { draggedItemIndex, targetItemIndex, isCanceled } = e;

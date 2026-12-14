@@ -1,15 +1,12 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { SortableList, removeItem, sortItems } from '#lib/index.js';
-	import { defaultRootProps, getDefaultItems } from '../fixtures.js';
-	import layoutState from '../states.svelte.js';
+	import { getDefaultItems } from '../fixtures.js';
+	import { getLayoutState } from '../states.svelte.js';
 	import '#lib/styles.css';
 
-	let items = $state(getDefaultItems(5));
+	const layoutState = getLayoutState();
 
-	onMount(() => {
-		layoutState.props = { ...defaultRootProps };
-	});
+	let items = $state(getDefaultItems(5));
 
 	const announcements: SortableList.RootProps['announcements'] = {
 		lifted: ({ draggedItemIndex, draggedItemType }) => {

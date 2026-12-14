@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { SortableList, removeItem, sortItems } from '#lib/index.js';
-	import { defaultRootProps } from '../fixtures.js';
-	import layoutState from '../states.svelte.js';
+	import { getLayoutState } from '../states.svelte.js';
 	import '#lib/styles.css';
+
+	const layoutState = getLayoutState();
 
 	let items = $state([
 		{
@@ -112,14 +112,6 @@
 				'https://images.pexels.com/photos/2959714/pexels-photo-2959714.jpeg?auto=compress&cs=tinysrgb&h=256&dpr=1',
 		},
 	]);
-
-	onMount(() => {
-		layoutState.props = {
-			...defaultRootProps,
-			direction: 'horizontal',
-			hasWrapping: true,
-		};
-	});
 
 	function handleDrop(e: SortableList.RootEvents['ondrop']) {
 		const { draggedItemIndex, isWithinBounds, canRemoveOnDropOut } = e;

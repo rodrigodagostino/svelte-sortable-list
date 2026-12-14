@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { SortableList, sortItems, removeItem, insertItem } from '#lib/index.js';
 	import { autoScroll, crossList } from '#lib/modules/index.js';
-	import { defaultRootProps, getDefaultLists } from '../fixtures.js';
-	import layoutState from '../states.svelte.js';
+	import { getDefaultLists } from '../fixtures.js';
+	import { getLayoutState } from '../states.svelte.js';
 	import '#lib/styles.css';
+
+	const layoutState = getLayoutState();
 
 	let groups = $state([
 		{
@@ -25,12 +26,6 @@
 		},
 	]);
 	const allLists = $derived(groups.flatMap((g) => g.lists));
-
-	onMount(() => {
-		layoutState.props = {
-			...defaultRootProps,
-		};
-	});
 
 	function handleDrop(e: SortableList.RootEvents['ondrop']) {
 		const { sourceListId, draggedItemIndex, isWithinBounds, canRemoveOnDropOut } = e;
