@@ -2,10 +2,10 @@ import { test, expect } from '@playwright/test';
 import { sortItems } from '../../lib/utils/exposed.ts';
 import { getDefaultItems } from '../fixtures.ts';
 
-test.describe('Sortable List - With Delay', () => {
+test.describe('Sortable List - Delay', () => {
 	test.beforeEach(async ({ page }) => {
-		// Navigate to the With Delay page
-		await page.goto('/with-delay');
+		// Navigate to the Delay page
+		await page.goto('/delay');
 
 		// Wait for the root element to be loaded
 		await page.locator('.ssl-root').waitFor();

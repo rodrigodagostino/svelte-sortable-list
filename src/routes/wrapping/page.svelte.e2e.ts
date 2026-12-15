@@ -2,10 +2,10 @@ import { test, expect } from '@playwright/test';
 import { sortItems } from '../../lib/utils/exposed.ts';
 import { getDefaultItems } from '../fixtures.ts';
 
-test.describe('Sortable List - With Wrapping', () => {
+test.describe('Sortable List - Wrapping', () => {
 	test.beforeEach(async ({ page }) => {
-		// Navigate to the With Wrapping page
-		await page.goto('/with-wrapping');
+		// Navigate to the Wrapping page
+		await page.goto('/wrapping');
 
 		// Wait for the root element to be loaded
 		await page.locator('.ssl-root').waitFor();

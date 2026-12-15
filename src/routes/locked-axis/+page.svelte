@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { SortableList, removeItem, sortItems } from '#lib/index.js';
-	import { getDefaultItems } from '../fixtures.js';
+	import { getVaryingItems } from '../fixtures.js';
 	import { getLayoutState } from '../states.svelte.js';
 	import '#lib/styles.css';
 
 	const layoutState = getLayoutState();
 
-	let items = $state(getDefaultItems(5));
+	let items = $state(getVaryingItems(5));
 
 	function handleDrop(e: SortableList.RootEvents['ondrop']) {
 		const { draggedItemIndex, isWithinBounds, canRemoveOnDropOut } = e;
@@ -21,7 +21,7 @@
 </script>
 
 <svelte:head>
-	<title>With delay — Svelte Sortable List</title>
+	<title>Locked axis — Svelte Sortable List</title>
 </svelte:head>
 
 <SortableList.Root {...layoutState.props} ondrop={handleDrop} ondragend={handleDragEnd}>
@@ -35,7 +35,7 @@
 </SortableList.Root>
 
 <style>
-	:global([data-page-pathname='with-locked-axis'] .ssl-root) {
+	:global([data-page-pathname='locked-axis'] .ssl-root) {
 		justify-content: center;
 		align-items: center;
 	}

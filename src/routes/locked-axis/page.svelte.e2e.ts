@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Sortable List - With Locked Axis', () => {
+test.describe('Sortable List - Locked Axis', () => {
 	test.beforeEach(async ({ page }) => {
-		// Navigate to the With Locked Axis page
-		await page.goto('/with-locked-axis');
+		// Navigate to the Locked Axis page
+		await page.goto('/locked-axis');
 
 		// Wait for the root element to be loaded
 		await page.locator('.ssl-root').waitFor();

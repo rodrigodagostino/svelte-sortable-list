@@ -21,7 +21,7 @@
 </script>
 
 <svelte:head>
-	<title>With wrapping — Svelte Sortable List</title>
+	<title>Wrapping — Svelte Sortable List</title>
 </svelte:head>
 
 <SortableList.Root {...layoutState.props} ondrop={handleDrop} ondragend={handleDragEnd}>
@@ -35,7 +35,7 @@
 </SortableList.Root>
 
 <style>
-	:global([data-page-pathname='with-wrapping']) {
+	:global([data-page-pathname='wrapping']) {
 		& .app-main .container {
 			max-width: 63.75rem;
 		}

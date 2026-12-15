@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { defaultRootProps } from '../fixtures.ts';
 
-test.describe('Sortable List - With Bounds', () => {
+test.describe('Sortable List - Bounds', () => {
 	test.beforeEach(async ({ page }) => {
-		// Navigate to the With Bounds page
-		await page.goto('/with-bounds');
+		// Navigate to the Bounds page
+		await page.goto('/bounds');
 
 		// Wait for the root element to be loaded
 		await page.locator('.ssl-root').waitFor();

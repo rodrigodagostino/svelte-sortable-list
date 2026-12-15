@@ -21,7 +21,7 @@
 </script>
 
 <svelte:head>
-	<title>With bounds — Svelte Sortable List</title>
+	<title>Bounds — Svelte Sortable List</title>
 </svelte:head>
 
 <SortableList.Root {...layoutState.props} ondrop={handleDrop} ondragend={handleDragEnd}>
@@ -35,7 +35,7 @@
 </SortableList.Root>
 
 <style>
-	:global([data-page-pathname='with-bounds'] .ssl-root) {
+	:global([data-page-pathname='bounds'] .ssl-root) {
 		justify-content: center;
 		align-items: center;
 	}
