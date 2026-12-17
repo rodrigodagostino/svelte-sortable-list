@@ -888,7 +888,7 @@ test.describe('Sortable List - Basic', () => {
 		const root = page.locator('.ssl-root');
 
 		// Find the ARIA live region
-		const liveRegion = page.locator('.ssl-live-region');
+		const liveRegion = page.locator('.ssl-announcement');
 
 		// Focus the root element
 		await root.focus();
@@ -968,7 +968,7 @@ test.describe('Sortable List - Basic', () => {
 		const root = page.locator('.ssl-root');
 
 		// Find the ARIA live region
-		const liveRegion = page.locator('.ssl-live-region');
+		const liveRegion = page.locator('.ssl-announcement');
 
 		// Focus the root element
 		await root.focus();
@@ -1068,7 +1068,7 @@ test.describe('Sortable List - Basic', () => {
 		const root = page.locator('.ssl-root');
 
 		// Find the ARIA live region
-		const liveRegion = page.locator('.ssl-live-region');
+		const liveRegion = page.locator('.ssl-announcement');
 
 		// Focus the root element
 		await root.focus();
