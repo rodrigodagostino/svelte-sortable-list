@@ -166,7 +166,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 	const classes = $derived(['ssl-root', restProps.class]);
 	let pointerSession: AbortController | null = null;
 	let pointerId: PointerEvent['pointerId'] | null = null;
-	let liveText = $state('');
+	let announcement = $state('');
 
 	const isIdle = $derived(rootState.dragState === 'idle');
 	const isPointerDrag = $derived(rootState.dragState.startsWith('ptr'));
@@ -578,7 +578,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 						canRemoveOnDropOut: canRemoveOnDropOut || false,
 					});
 
-					liveText = _announcements.lifted({
+					announcement = _announcements.lifted({
 						sourceList: ref!,
 						sourceListIndex: index,
 						draggedItem: rootState.draggedItem,
@@ -590,7 +590,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 
 					const draggedIndex = getIndex(rootState.draggedItem);
 					const targetIndex = rootState.targetItem ? getIndex(rootState.targetItem) : null;
-					liveText = _announcements.dropped({
+					announcement = _announcements.dropped({
 						sourceList: ref!,
 						sourceListIndex: index,
 						draggedItem: rootState.draggedItem,
@@ -705,7 +705,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 						...getPeerTargetFields(crossList, rootState),
 					});
 
-					liveText = _announcements.dragged({
+					announcement = _announcements.dragged({
 						sourceList: ref!,
 						sourceListIndex: index,
 						draggedItem: rootState.draggedItem,
@@ -795,7 +795,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 						...getPeerTargetFields(crossList, rootState),
 					});
 
-					liveText = _announcements.dragged({
+					announcement = _announcements.dragged({
 						sourceList: ref!,
 						sourceListIndex: index,
 						draggedItem: rootState.draggedItem,
@@ -823,7 +823,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 				shouldScrollIntoView = true;
 
 				const draggedIndex = getIndex(rootState.draggedItem);
-				liveText = _announcements.canceled({
+				announcement = _announcements.canceled({
 					sourceList: ref!,
 					sourceListIndex: index,
 					draggedItem: rootState.draggedItem,
@@ -1075,7 +1075,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 			const { activeElement } = document;
 			if (activeElement !== rootState.ref && activeElement?.closest('.ssl-root') === rootState.ref)
 				return;
-			liveText = '';
+			announcement = '';
 		}
 	}
 
@@ -1148,7 +1148,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		</p>
 	{/if}
 </ul>
-<div class="ssl-live-region" aria-live="assertive" aria-atomic="true">{liveText}</div>
+<div class="ssl-announcement" aria-live="assertive" aria-atomic="true">{announcement}</div>
 
 <style>
 	.ssl-root,
@@ -1187,7 +1187,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		}
 	}
 
-	.ssl-live-region {
+	.ssl-announcement {
 		position: absolute;
 		left: 0px;
 		top: 0px;

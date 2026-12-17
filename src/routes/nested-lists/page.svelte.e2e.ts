@@ -140,7 +140,7 @@ test.describe('Sortable List - Nested Lists', () => {
 		await expect(draggedList).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
 
 		// Verify the announcement reads out a list rather than an item
-		const liveRegion = page.locator('.ssl-live-region').last();
+		const liveRegion = page.locator('.ssl-announcement').last();
 		await expect(liveRegion).toHaveText('You have lifted a list at position 1.');
 
 		// Move right — the main axis of a horizontal board — to target the «Doing» list

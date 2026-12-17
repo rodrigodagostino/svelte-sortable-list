@@ -1039,7 +1039,7 @@ test.describe('Sortable List - Multiple Lists', () => {
 		const doingList = page.locator('[data-list-id="doing"]');
 
 		// Find the ARIA live region of the «To Do» list (the source list does the announcing)
-		const liveRegion = page.locator('.ssl-live-region').first();
+		const liveRegion = page.locator('.ssl-announcement').first();
 
 		// Focus the «To Do» root and select its first item (To Do Item 1)
 		await toDoList.focus();
