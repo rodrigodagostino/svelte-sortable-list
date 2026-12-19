@@ -1,1 +1,2 @@
-export * from './sortable-list.svelte.js';
+export { SortableListRootState } from './sortable-list.svelte.js';
+export * from './context.js';

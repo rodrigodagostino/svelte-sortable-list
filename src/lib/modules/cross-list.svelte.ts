@@ -1,13 +1,6 @@
 import { tick } from 'svelte';
 import type { SortableListRootState as RootState } from '#lib/states/index.js';
-import type {
-	CrossListModule,
-	CrossListOptions,
-	ItemRect,
-	RegistryList,
-	SourceList,
-	TargetList,
-} from '#lib/types/index.js';
+import type { CrossListModule, CrossListOptions, RegistryList } from '#lib/types/index.js';
 import {
 	areColliding,
 	getClosestItemRect,
@@ -23,41 +16,18 @@ import {
 	isCenterCrossed,
 } from '#lib/utils/index.js';
 
-class Registry {
-	lists: Record<string, RegistryList[]> = $state.raw({});
-	sourceList: SourceList | null = $state.raw(null);
-	targetList: TargetList | null = $state.raw(null);
-	// Id of the item changing lists. The consumer takes it out of one list and puts it into the other
-	// in the same update. While this is set, the item and its placeholder skip their out and in
-	// transitions. The real item takes the placeholder’s place, and neither list resizes.
-	crossingItemId: string | null = $state.raw(null);
-}
-
-const registry = new Registry();
-
-function getGroupLists(group: string) {
-	return registry.lists[group] ?? [];
-}
-
-function getPeerLists(group: string, exclude: RootState) {
-	return getGroupLists(group).filter((l) => l.state !== exclude);
-}
+import {
+	registry,
+	getGroupLists,
+	getPeerLists,
+	getPeerItemRects,
+	registerList,
+} from './registry.svelte.js';
 
 function getTargetablePeerLists(group: string, exclude: RootState) {
 	return getPeerLists(group, exclude).filter(
 		(l) => !l.state.props.isLocked && !l.state.props.isDisabled
 	);
-}
-
-let peerSnapshot: { list: RegistryList; key: string; rects: ItemRect[] } | null = null;
-
-function getPeerItemRects(list: RegistryList): ItemRect[] {
-	const { x, y, width, height } = list.ref.getBoundingClientRect();
-	const key = `${x},${y},${width},${height},${list.ref.scrollLeft},${list.ref.scrollTop}`;
-	if (peerSnapshot?.list !== list || peerSnapshot.key !== key)
-		peerSnapshot = { list, key, rects: getItemRects(list.ref) };
-
-	return peerSnapshot.rects;
 }
 
 function targetPeerItem(peer: RegistryList, item: HTMLLIElement) {
@@ -99,34 +69,7 @@ export function crossList({ group }: CrossListOptions): CrossListModule {
 		},
 
 		register(state) {
-			const list: RegistryList = {
-				ref: state.ref!,
-				group,
-				state,
-				get id() {
-					return state.props.id ?? null;
-				},
-				get index() {
-					return state.props.index ?? null;
-				},
-			};
-			registry.lists = { ...registry.lists, [group]: [...getGroupLists(group), list] };
-
-			return () => {
-				if (registry.sourceList?.state === state) {
-					registry.sourceList = null;
-					registry.targetList = null;
-				} else if (registry.targetList?.state === state) {
-					registry.targetList = null;
-				}
-
-				const groupLists = getGroupLists(group).filter((l) => l !== list);
-				const lists = { ...registry.lists };
-				// Remove the group once it becomes empty.
-				if (groupLists.length) lists[group] = groupLists;
-				else delete lists[group];
-				registry.lists = lists;
-			};
+			return registerList(group, state);
 		},
 
 		start(state, item) {
@@ -250,7 +193,7 @@ export function crossList({ group }: CrossListOptions): CrossListModule {
 			getPeerLists(group, state).forEach((l) => (l.state.visibleRange = null));
 			registry.sourceList = null;
 			registry.targetList = null;
-			peerSnapshot = null;
+			registry.peerSnapshot = null;
 		},
 
 		getPeerLists(state) {

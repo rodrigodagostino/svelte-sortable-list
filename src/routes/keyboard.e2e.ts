@@ -1,0 +1,374 @@
+import { test, expect } from '@playwright/test';
+import { openListPage } from './test-helpers.js';
+import { sortItems } from '../lib/utils/exposed.ts';
+import { getDefaultItems } from './fixtures.js';
+
+test.describe('Sortable List - Basic - Keyboard', () => {
+	test.beforeEach(async ({ page }) => openListPage(page, '/'));
+
+	test('should drag List Item 1 to List Item 3 position and List Item 2 to List Item 4 position using keyboard', async ({
+		page,
+	}) => {
+		// Find the root element
+		const root = page.locator('.ssl-root');
+
+		// Get the initial order of items to verify the starting state
+		const initialItems = await root.locator('.ssl-item .ssl-item-content__text').allTextContents();
+		expect(initialItems).toEqual(getDefaultItems(5).map((item) => item.text));
+
+		// Focus the root element
+		await root.focus();
+
+		// === FIRST DRAG OPERATION ===
+		// Navigate to the first item using the arrow keys
+		await page.keyboard.press('ArrowDown');
+
+		// Verify the List Item 1 is focused
+		let focusedItem = root.locator('.ssl-item[aria-selected="true"]');
+		await expect(focusedItem).toContainText('List Item 1');
+
+		// Start dragging with the Space key
+		await page.keyboard.press('Space');
+
+		// Move down twice to reach the List Item 3 position
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('ArrowDown');
+
+		// Drop the item with Space key
+		await page.keyboard.press('Space');
+
+		// Wait for the drag operation to complete by checking the drag state returns to idle
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'idle');
+
+		// Verify the order after first drag
+		const itemsAfterFirstDrag = await root
+			.locator('.ssl-item .ssl-item-content__text')
+			.allTextContents();
+		expect(itemsAfterFirstDrag).toEqual(sortItems(initialItems, 0, 2));
+
+		// === SECOND DRAG OPERATION ===
+		// Navigate to List Item 2 (now at the first position after the previous drag)
+		await page.keyboard.press('ArrowUp');
+		await page.keyboard.press('ArrowUp');
+
+		// Verify List Item 2 is focused
+		focusedItem = root.locator('.ssl-item[aria-selected="true"]');
+		await expect(focusedItem).toContainText('List Item 2');
+
+		// Start dragging with the Space key
+		await page.keyboard.press('Space');
+
+		// Move down three times to reach the List Item 4 position
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('ArrowDown');
+
+		// Drop the item with Space key
+		await page.keyboard.press('Space');
+
+		// Wait for the drag operation to complete by checking the drag state returns to idle
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'idle');
+
+		// Verify the dragged item is still focused
+		await expect(focusedItem).toBeFocused();
+
+		// Verify the final order after both drags
+		const finalItems = await root.locator('.ssl-item .ssl-item-content__text').allTextContents();
+		const expectedItems = sortItems(sortItems(initialItems, 0, 2), 0, 3);
+		expect(finalItems).toEqual(expectedItems);
+	});
+
+	test('should show correct appearance when dragging using keyboard', async ({ page }) => {
+		// Find the root element and the item to be dragged and its content (List Item 1)
+		const root = page.locator('.ssl-root');
+		const draggedItem = root.locator('[data-item-id="list-item-1"]:not(.ssl-placeholder)');
+		const draggedItemContent = draggedItem.locator('.ssl-item-content');
+
+		// Find the placeholder element and its content
+		const placeholder = page.locator('.ssl-placeholder');
+		const placeholderItemContent = placeholder.locator('.ssl-item-content');
+
+		// Verify the placeholder element is hidden and the dragged item sits in the normal
+		// document flow before dragging starts
+		await expect(placeholder).toBeHidden();
+		await expect(draggedItem).toHaveCSS('position', 'relative');
+
+		// Focus the root element and navigate to the first item
+		await root.focus();
+		await page.keyboard.press('ArrowDown');
+
+		// Verify the dragged item has the correct outline
+		await expect(draggedItem).toHaveCSS('outline', '2px solid rgb(57, 58, 73)');
+
+		// Verify the dragged item content has no outer box-shadow
+		await expect(draggedItemContent).toHaveCSS(
+			'box-shadow',
+			'rgb(164, 166, 181) 0px 0px 0px 1px inset'
+		);
+
+		// Start dragging with the Space key
+		await page.keyboard.press('Space');
+
+		// Verify the placeholder element appears in the dragged item’s place
+		await expect(placeholder).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
+		await expect(placeholder).toBeVisible();
+
+		// Verify the placeholder item content has reduced opacity
+		await expect(placeholderItemContent).toHaveCSS('opacity', '0.5');
+
+		// Verify the dragged item is now positioned as fixed, floating above the placeholder
+		await expect(draggedItem).toHaveCSS('position', 'fixed');
+
+		// Verify the dragged item content has the correct box-shadow
+		await expect(draggedItemContent).toHaveCSS(
+			'box-shadow',
+			'rgb(164, 166, 181) 0px 0px 0px 1px inset, rgba(54, 57, 90, 0.1) 0px 1px 1px 0px, rgba(54, 57, 90, 0.1) 0px 2px 2px 0px, rgba(54, 57, 90, 0.1) 0px 4px 4px 0px, rgba(54, 57, 90, 0.1) 0px 6px 8px 0px, rgba(54, 57, 90, 0.1) 0px 8px 16px 0px'
+		);
+
+		// Move down twice
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('ArrowDown');
+
+		// Verify the dragged item remains positioned as fixed while being moved around
+		await expect(draggedItem).toHaveCSS('position', 'fixed');
+
+		// Verify the dragged item content has the correct box-shadow
+		await expect(draggedItemContent).toHaveCSS(
+			'box-shadow',
+			'rgb(164, 166, 181) 0px 0px 0px 1px inset, rgba(54, 57, 90, 0.1) 0px 1px 1px 0px, rgba(54, 57, 90, 0.1) 0px 2px 2px 0px, rgba(54, 57, 90, 0.1) 0px 4px 4px 0px, rgba(54, 57, 90, 0.1) 0px 6px 8px 0px, rgba(54, 57, 90, 0.1) 0px 8px 16px 0px'
+		);
+
+		// Drop the item with Space key
+		await page.keyboard.press('Space');
+
+		// Wait for the drag operation to complete by checking the drag state returns to idle
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'idle');
+
+		// Verify the dragged item returns to the normal document flow
+		await expect(draggedItem).toHaveCSS('position', 'relative');
+
+		// Verify the placeholder element disappears after drag completes
+		await expect(placeholder).toBeHidden();
+
+		// Verify the dragged item content has no outer box-shadow
+		await expect(draggedItemContent).toHaveCSS(
+			'box-shadow',
+			'rgb(164, 166, 181) 0px 0px 0px 1px inset'
+		);
+
+		// Verify the dragged item is still focused
+		await expect(draggedItem).toBeFocused();
+
+		// Verify the dragged item has the correct outline
+		await expect(draggedItem).toHaveCSS('outline', '2px solid rgb(57, 58, 73)');
+	});
+
+	test('should switch through drag states when dragging using keyboard', async ({ page }) => {
+		// Find the root element and focus it
+		const root = page.locator('.ssl-root');
+		await root.focus();
+
+		// Navigate to the first item using the arrow keys
+		await page.keyboard.press('ArrowDown');
+
+		// Get the focused item
+		const focusedItem = root.locator('.ssl-item[aria-selected="true"]');
+
+		// Start dragging with the Space key
+		await page.keyboard.press('Space');
+
+		// Verify the drag state is active
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
+
+		// Move down twice
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('ArrowDown');
+
+		// Wait for the dragged item to move by checking the drag state changes to kbd-dragging
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-dragging');
+
+		// Drop the item with Space key
+		await page.keyboard.press('Space');
+
+		// Wait for drop to start by checking the drag state changes to kbd-dropping
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-dropping');
+
+		// Wait for the drag operation to complete by checking the drag state returns to idle
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'idle');
+	});
+
+	test('should cancel keyboard drag with Escape key', async ({ page }) => {
+		// Find the root element
+		const root = page.locator('.ssl-root');
+
+		// Get the initial order of the items to verify the starting state
+		const initialItems = await root.locator('.ssl-item .ssl-item-content__text').allTextContents();
+		expect(initialItems).toEqual(getDefaultItems(5).map((item) => item.text));
+
+		// Focus the root and navigate to the first item
+		await root.focus();
+		await page.keyboard.press('ArrowDown');
+
+		// Verify the List Item 1 is focused
+		const focusedItem = root.locator('.ssl-item[aria-selected="true"]');
+		await expect(focusedItem).toContainText('List Item 1');
+		await expect(focusedItem).toBeFocused();
+
+		// Start dragging with the Space key
+		await page.keyboard.press('Space');
+
+		// Move down twice to reach the List Item 3 position
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('ArrowDown');
+
+		// Cancel the drag operation with the Escape key
+		await page.keyboard.press('Escape');
+
+		// Wait for cancel to start by checking the drag state changes to kbd-canceling
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'kbd-canceling');
+
+		// Verify original order is maintained
+		const finalItems = await root.locator('.ssl-item .ssl-item-content__text').allTextContents();
+		expect(finalItems).toEqual(initialItems);
+	});
+
+	test('should support keyboard navigation with Home and End keys', async ({ page }) => {
+		// Find the root element and its items
+		const root = page.locator('.ssl-root');
+		const items = root.locator('.ssl-item');
+
+		// Focus on the root element
+		await root.focus();
+
+		// Navigate to the first item using the arrow keys
+		await page.keyboard.press('ArrowDown');
+
+		// Press End to go to the last item
+		await page.keyboard.press('End');
+		await expect(items.nth(4)).toBeFocused();
+
+		// Press Home to go to the first item
+		await page.keyboard.press('Home');
+		await expect(items.nth(0)).toBeFocused();
+	});
+
+	test('should support keyboard drag with Home and End keys', async ({ page }) => {
+		// Find the root element
+		const root = page.locator('.ssl-root');
+
+		// Get the initial order of the items to verify the starting state
+		const initialItems = await root.locator('.ssl-item .ssl-item-content__text').allTextContents();
+		expect(initialItems).toEqual(getDefaultItems(5).map((item) => item.text));
+
+		// Focus on the root element
+		await root.focus();
+
+		// Navigate to the first item using the arrow keys
+		await page.keyboard.press('ArrowDown');
+
+		// Verify the List Item 1 is focused
+		const focusedItem = root.locator('.ssl-item[aria-selected="true"]');
+		await expect(focusedItem).toContainText('List Item 1');
+		await expect(focusedItem).toBeFocused();
+
+		// Start dragging with the Space key
+		await page.keyboard.press('Space');
+
+		// Move down to the end of the list
+		await page.keyboard.press('End');
+
+		// Drop the item with Space key
+		await page.keyboard.press('Space');
+
+		// Wait for the drag operation to complete by checking the drag state returns to idle
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'idle');
+
+		// Verify the midway order
+		const midwayItems = await root.locator('.ssl-item .ssl-item-content__text').allTextContents();
+		expect(midwayItems).toEqual(sortItems(initialItems, 0, 4));
+
+		// Start dragging with the Space key
+		await page.keyboard.press('Space');
+
+		// Move down to the start of the list
+		await page.keyboard.press('Home');
+
+		// Drop the item with Space key
+		await page.keyboard.press('Space');
+
+		// Wait for the drag operation to complete by checking the drag state returns to idle
+		await expect(focusedItem).toHaveAttribute('data-drag-state', 'idle');
+
+		// Verify the final order
+		const finalItems = await root.locator('.ssl-item .ssl-item-content__text').allTextContents();
+		expect(finalItems).toEqual(sortItems(midwayItems, 4, 0));
+	});
+
+	test('should take over a keyboard drag with a pointer click/tap', async ({ page }) => {
+		// Find the root element
+		const root = page.locator('.ssl-root');
+
+		// Get the initial order of the items to verify the starting state
+		const initialItems = await root.locator('.ssl-item .ssl-item-content__text').allTextContents();
+		expect(initialItems).toEqual(getDefaultItems(5).map((item) => item.text));
+
+		// Focus the root and navigate to the first item
+		await root.focus();
+		await page.keyboard.press('ArrowDown');
+
+		// Verify the List Item 1 is focused
+		const keyboardItem = root.locator('[data-item-id="list-item-1"]:not(.ssl-placeholder)');
+		await expect(keyboardItem).toBeFocused();
+
+		// Start dragging with the Space key
+		await page.keyboard.press('Space');
+
+		// Move down twice to reach the List Item 3 position
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('ArrowDown');
+		await expect(keyboardItem).toHaveAttribute('data-drag-state', 'kbd-dragging');
+
+		// Find the item to drag with the mouse (List Item 4) and the target item (List Item 5)
+		const pointerItem = root.locator('[data-item-id="list-item-4"]:not(.ssl-placeholder)');
+		const targetItem = root.locator('[data-item-id="list-item-5"]:not(.ssl-placeholder)');
+
+		// Get the bounding box of List Item 4 for a precise press
+		const pointerBox = await pointerItem.boundingBox();
+		if (!pointerBox) throw new Error('Could not get List Item 4 bounding box');
+
+		// Press the mouse down on the center of List Item 4 while List Item 1 is still being dragged
+		// with the keyboard
+		await page.mouse.move(
+			pointerBox.x + pointerBox.width / 2,
+			pointerBox.y + pointerBox.height / 2
+		);
+		await page.mouse.down();
+
+		// Verify the keyboard drag was canceled and List Item 1 lost focus
+		await expect(keyboardItem).toHaveAttribute('data-drag-state', 'idle');
+		await expect(keyboardItem).not.toBeFocused();
+
+		// Wait for the pointer drag to start on this same press by checking the drag state
+		await expect(pointerItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
+
+		// Get the bounding box of List Item 5 for a precise drop
+		const targetBox = await targetItem.boundingBox();
+		if (!targetBox) throw new Error('Could not get List Item 5 bounding box');
+
+		// Move to the target position (center of List Item 5)
+		await page.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + targetBox.height / 2, {
+			steps: 40, // Smooth movement
+		});
+
+		// Release the mouse to drop
+		await page.mouse.up();
+
+		// Wait for the drag operation to complete by checking the drag state returns to idle
+		await expect(pointerItem).toHaveAttribute('data-drag-state', 'idle');
+
+		// Verify List Item 1 kept its position and List Item 4 moved to the last position
+		await expect(root.locator('.ssl-item .ssl-item-content__text')).toHaveText(
+			sortItems(initialItems, 3, 4)
+		);
+	});
+});
