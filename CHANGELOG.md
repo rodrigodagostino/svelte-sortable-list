@@ -5,7 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.0] (2026-12-19)
+## [3.1.0] (2026-12-19)
+
+### Changed
+
+- Share drag events, phase checks and transition logic.
+- Extract pointer, keyboard and navigation handlers.
+- Centralize the drag lifecycle and cleanup.
+- Separate item and placeholder positioning from rendering.
+- Separate list context and registry and group tests by behavior.
+
+### Fixed
+
+- Prevent scroll anchoring from shifting viewport during cross-list drops in Firefox.
+
+### Test
+
+- Cover drag callback order, interruption and cancellation
+
+## [3.0.1] (2026-12-19)
 
 ### Changed
 
@@ -375,7 +393,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Align demo pages with ghost replacement refactor.
 - Avoid messing with dragged item fixed position in **“Inside custom dialog”** demo page.
 
-[unreleased]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.1...HEAD
+[unreleased]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.1...v3.1.0
 [3.0.1]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.0-next.9...v3.0.0
 [3.0.0-next.9]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.0-next.8...v3.0.0-next.9
