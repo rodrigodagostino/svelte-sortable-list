@@ -57,22 +57,13 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		SortableListRootProps as RootProps,
 	} from '#lib/types/index.js';
 	import {
-		afterPaint,
 		announce,
-		getDropAnimations,
-		getFixedOrigin,
-		getIndex,
-		getItemRects,
-		removeFixedOriginProbe,
-		restoreFocus,
 		getDefaultAriaDescription,
 		getItems,
 		getTextDirection,
 	} from '#lib/utils/index.js';
 	import { createTracking } from '#lib/core/drag/tracking.svelte.js';
-	import { dragStartEvent, dropEvent } from '#lib/core/drag/events.js';
-	import type { DropAction } from '#lib/core/drag/phases.js';
-	import type { DragLifecycle } from '#lib/core/drag/lifecycle.js';
+	import { createDragLifecycle } from '#lib/core/drag/lifecycle.js';
 	import { createPointer } from '#lib/core/interactions/pointer.js';
 	import { createKeyboard } from '#lib/core/interactions/keyboard.js';
 
@@ -152,18 +143,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 
 	let announcement = $state('');
 	const tracking = createTracking(rootState, autoScroll);
-	let isDestroyed = false;
-	let isDropping = false;
-	let releasePointer: (() => void) | undefined;
-	let transitionTimeoutId: ReturnType<typeof setTimeout> | null = null;
-	const drag: DragLifecycle = {
-		start,
-		drop: handlePointerAndKeyboardDrop,
-		interrupt: interruptDropTransition,
-		get destroyed() {
-			return isDestroyed;
-		},
-	};
+	const drag = createDragLifecycle(rootState, tracking);
 	const pointer = createPointer(rootState, drag, tracking);
 	const handleKeyDown = createKeyboard(rootState, drag, tracking, pointer.cancel, (text) => {
 		announcement = text;
@@ -191,192 +171,11 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 	let unregister: (() => void) | null = null;
 	onDestroy(() => {
 		pointer.destroy();
-		isDestroyed = true;
-		if (transitionTimeoutId) clearTimeout(transitionTimeoutId);
-		tracking.stopFrames();
-		tracking.stopListening();
-		releasePointer?.();
+		drag.destroy();
 		unregister?.();
 		unsetSortableListRootState(rootState);
 		ondestroyed?.(null);
 	});
-
-	async function start(device: 'pointer' | 'keyboard', item: HTMLLIElement, release?: () => void) {
-		releasePointer = release;
-		rootState.draggedItem = item;
-		const index = getIndex(item);
-		rootState.itemRects = getItemRects(rootState.ref!);
-		rootState.fixedOrigin = getFixedOrigin(rootState.ref!);
-		if (device === 'keyboard') tracking.resetOrigin();
-		tracking.listen();
-
-		await tick();
-		if (isDestroyed) return;
-		rootState.dragState = device === 'pointer' ? 'ptr-drag-starting' : 'kbd-drag-starting';
-		crossList?.start(rootState, item);
-		rootState.props.ondragstart?.(dragStartEvent(rootState, device, item, index));
-	}
-
-	async function handlePointerAndKeyboardDrop(element: HTMLElement, action: DropAction) {
-		if (!rootState.draggedItem || isDropping) return;
-
-		isDropping = true;
-		tracking.stopFrames();
-
-		if (action === 'ptr-drop') {
-			if (!rootState.isWithinBounds && canRemoveOnDropOut) rootState.targetItem = null;
-			await tick();
-			rootState.dragState =
-				!rootState.isWithinBounds && canRemoveOnDropOut
-					? 'ptr-removing'
-					: _transition.duration > 0
-						? 'ptr-drop-starting'
-						: 'ptr-dropping';
-			if (rootState.dragState === 'ptr-drop-starting') {
-				// Wait until the CSS transform in <SortableListItem> that
-				// depends on `ptr-drop-starting` has been set before continuing.
-				afterPaint(_transition.duration, async () => {
-					await tick();
-					rootState.dragState = 'ptr-dropping';
-				});
-			}
-		} else if (action === 'ptr-cancel') {
-			// Release the peer list so the dragged item returns to its list.
-			if (crossList) crossList.targetList = null;
-			await tick();
-			rootState.targetItem = rootState.draggedItem;
-			rootState.isWithinBounds = true;
-			rootState.dragState = 'ptr-canceling';
-		}
-
-		if (action === 'kbd-drop') {
-			await tick();
-			rootState.dragState = 'kbd-dropping';
-		} else if (action === 'kbd-cancel') {
-			// Release the peer list so the dragged item returns to its list.
-			if (crossList) crossList.targetList = null;
-			await tick();
-			rootState.targetItem = rootState.draggedItem;
-			rootState.dragState = 'kbd-canceling';
-		}
-
-		const draggedIndex = getIndex(rootState.draggedItem);
-		const targetIndex = rootState.targetItem ? getIndex(rootState.targetItem) : null;
-
-		if (action === 'ptr-drop') {
-			// Ensure finalizePointerAndKeyboardDrop() runs in the
-			// same frame as the `ptr-dropping` state changes above.
-			afterPaint(_transition.duration, () =>
-				finalizePointerAndKeyboardDrop(element, action, draggedIndex, targetIndex)
-			);
-		} else {
-			finalizePointerAndKeyboardDrop(element, action, draggedIndex, targetIndex);
-		}
-	}
-
-	function finalizePointerAndKeyboardDrop(
-		element: HTMLElement,
-		action: DropAction,
-		draggedIndex: number,
-		targetIndex: number | null
-	) {
-		if (isDestroyed) return;
-
-		ondrop?.(dropEvent(rootState, action, draggedIndex, targetIndex));
-
-		const dropDuration = Math.max(
-			_transition.duration,
-			crossList?.targetList?.state.props.transition?.duration ?? 0
-		);
-
-		if (dropDuration > 0) {
-			let isResolved = false;
-			function finalizeDrop(shouldHandleDragEnd = true) {
-				if (isResolved) return;
-
-				isResolved = true;
-				rootState.interruptDropTransition = null;
-				if (transitionTimeoutId) {
-					clearTimeout(transitionTimeoutId);
-					transitionTimeoutId = null;
-				}
-
-				if (shouldHandleDragEnd) handlePointerAndKeyboardDragEnd(action);
-			}
-
-			rootState.interruptDropTransition = async () => {
-				// Prevent the pending timeout from triggering `handlePointerAndKeyboardDragEnd()`,
-				// then settle the drop right away.
-				finalizeDrop(false);
-				getDropAnimations(element, ref!, crossList).forEach((animation) => animation.finish());
-				await handlePointerAndKeyboardDragEnd(action);
-			};
-
-			function startDropTimer() {
-				if (isResolved) return;
-				const TRANSITION_END_BUFFER = 32; // ~2 frames
-				transitionTimeoutId = setTimeout(finalizeDrop, dropDuration + TRANSITION_END_BUFFER);
-			}
-
-			if (action === 'ptr-drop' && _transition.duration > 0) startDropTimer();
-			else afterPaint(dropDuration, startDropTimer);
-		} else {
-			handlePointerAndKeyboardDragEnd(action);
-		}
-	}
-
-	async function handlePointerAndKeyboardDragEnd(action: DropAction) {
-		isDropping = false;
-
-		if (isDestroyed || !rootState.draggedItem) return;
-
-		tracking.stopListening();
-
-		// Capture peer fields before releasing the cross-list target.
-		const event = dropEvent(rootState, action);
-
-		// Svelte does not retain focus when elements are moved (even when keyed), so we’ll store the
-		// focused element inside the list before `ondragend` lets the consumer sort the items.
-		// https://github.com/sveltejs/svelte/issues/3973
-		const { activeElement } = document;
-		const focusedElement = ref!.contains(activeElement) ? activeElement : null;
-
-		// Return their transitions back to the items that shifted out of sight.
-		rootState.visibleRange = null;
-		crossList?.end(rootState, action.endsWith('cancel'));
-		rootState.dragState = 'idle';
-		removeFixedOriginProbe(ref!);
-
-		ondragend?.(event);
-
-		releasePointer?.();
-		releasePointer = undefined;
-		rootState.pointer = null;
-		rootState.pointerOrigin = null;
-		rootState.draggedItem = null;
-		rootState.targetItem = null;
-		rootState.itemRects = null;
-		rootState.isWithinBounds = true;
-
-		// Wait for the sorted items to be updated before restoring focus.
-		await tick();
-		restoreFocus(focusedElement, crossList?.crossingItemId ?? null);
-	}
-
-	// Interrupt any ongoing drop transition so the user can immediately start a new drag,
-	// regardless of whether it’s finishing a pointer or a keyboard interaction.
-	async function interruptDropTransition(e: PointerEvent | KeyboardEvent) {
-		const droppingRootState = rootState.interruptDropTransition
-			? rootState
-			: crossList?.getPeerLists(rootState).find((peer) => peer.state.interruptDropTransition)
-					?.state;
-		if (!droppingRootState?.interruptDropTransition) return;
-
-		e.preventDefault();
-		// Wait for the interrupted drop to fully end: `ondragend` lets the consumer re-sort its items and
-		// focus is restored on the moved item, so `getItemRects()` and `document.activeElement` are reliable.
-		await droppingRootState.interruptDropTransition();
-	}
 
 	// `focusout` is preferred over `blur` since it detects the loss of focus
 	// on the current element and it’s descendants too.
