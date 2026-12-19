@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] (2026-12-19)
+
+### Changed
+
+- [BREAKING] Rename `liveText` variable to `announcement`, and `.ssl-live-region` CSS class to `ssl-announcement` for clarity.
+
+### Docs
+
+- Remove width constraints from README preview image.
+- Initialize demo page props before first render.
+- Remove **“with”** prefix from demo routes and page titles.
+
 ## [3.0.0] (2026-12-08)
 
 ### Changed
@@ -363,7 +375,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Align demo pages with ghost replacement refactor.
 - Avoid messing with dragged item fixed position in **“Inside custom dialog”** demo page.
 
-[unreleased]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.0...HEAD
+[unreleased]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.1...HEAD
+[3.0.1]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.0-next.9...v3.0.0
 [3.0.0-next.9]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.0-next.8...v3.0.0-next.9
 [3.0.0-next.8]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.0-next.7...v3.0.0-next.8
