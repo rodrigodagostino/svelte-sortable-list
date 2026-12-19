@@ -19,7 +19,7 @@ Serves as a stand-in for the dragged item’s original position. Rendered by `<S
 	import type { Attachment } from 'svelte/attachments';
 	import { linear } from 'svelte/easing';
 	import { getSortableListRootState } from '#lib/states/index.js';
-	import { scaleFly } from '#lib/transitions/index.js';
+	import { cross } from '#lib/transitions/index.js';
 	import type { SortableListPlaceholderProps as PlaceholderProps } from '#lib/types/props.js';
 	import {
 		calculateTranslate,
@@ -39,8 +39,7 @@ Serves as a stand-in for the dragged item’s original position. Rendered by `<S
 
 	function conditionalTransition(node: HTMLElement) {
 		if (!isPeerPlaceholder) return {};
-		if (rootState.crossList?.crossingItemId === node.dataset.itemId) return {};
-		const config = scaleFly(node, {
+		return cross(node, rootState.crossList, {
 			duration: rootState.props.transition?.duration,
 			easing: linear,
 			axis: isVertical ? 'y' : 'x',
@@ -50,15 +49,6 @@ Serves as a stand-in for the dragged item’s original position. Rendered by `<S
 				margin: [rootState.props.gap! / 2, rootState.props.gap! / 2],
 			},
 		});
-		// Svelte caches this config while a transition is in flight (an outro that starts
-		// mid-intro reuses the intro’s config), so the crossing check must also run when
-		// each direction starts, not only when the config is created.
-		return {
-			...config,
-			get duration() {
-				return rootState.crossList?.crossingItemId === node.dataset.itemId ? 0 : config.duration;
-			},
-		};
 	}
 
 	const rootState = getSortableListRootState();

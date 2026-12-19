@@ -74,7 +74,6 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		getItemRectWithOffset,
 		getItems,
 		getItemSibling,
-		getPeerTargetFields,
 		getTargetItemFields,
 		getTextDirection,
 		getVisibleRange,
@@ -90,6 +89,8 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		updateFixedOrigin,
 		updateScrollOffset,
 	} from '#lib/utils/index.js';
+	import { dragStartEvent, dragEvent, dropEvent } from '#lib/core/drag/events.js';
+	import { isKeyboardActive, isPointerActive, type DropAction } from '#lib/core/drag/phases.js';
 
 	let {
 		ref = $bindable(null),
@@ -169,14 +170,13 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 	let announcement = $state('');
 
 	const isIdle = $derived(rootState.dragState === 'idle');
-	const isPointerDrag = $derived(rootState.dragState.startsWith('ptr'));
+	const isPointerDrag = $derived(rootState.isPointerDrag);
 	const isPointerStartingDrag = $derived(rootState.dragState === 'ptr-drag-starting');
-	const isPointerDragging = $derived(rootState.dragState === 'ptr-dragging');
-	const isPointerStartingDragOrDragging = $derived(rootState.dragState.startsWith('ptr-drag'));
+	const isPointerStartingDragOrDragging = $derived(isPointerActive(rootState.dragState));
 	const isPointerStartingDrop = $derived(rootState.dragState === 'ptr-drop-starting');
-	const isKeyboardDrag = $derived(rootState.dragState.startsWith('kbd'));
+	const isKeyboardDrag = $derived(rootState.isKeyboardDrag);
 	const isKeyboardDragging = $derived(rootState.dragState === 'kbd-dragging');
-	const isKeyboardStartingDragOrDragging = $derived(rootState.dragState.startsWith('kbd-drag'));
+	const isKeyboardStartingDragOrDragging = $derived(isKeyboardActive(rootState.dragState));
 	let isDropping = false;
 	const isNested = $derived(!!rootState.parentRoot);
 	const hasNestedLists = $derived(rootState.childRoots.length > 0);
@@ -342,7 +342,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		// Prevent focus from being set on the current <SortableList.Item>.
 		e.preventDefault();
 
-		if (focusedRootState?.dragState.startsWith('kbd-drag')) await tick();
+		if (focusedRootState && isKeyboardActive(focusedRootState.dragState)) await tick();
 		await interruptDropTransition(e);
 		if (
 			!isIdle ||
@@ -394,17 +394,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		rootState.dragState = 'ptr-drag-starting';
 		crossList?.start(rootState, currItem);
 
-		ondragstart?.({
-			deviceType: 'pointer',
-			sourceList: ref!,
-			sourceListId: id,
-			sourceListIndex: index,
-			draggedItem: currItem,
-			draggedItemId: currItem.id,
-			draggedItemIndex: getIndex(currItem),
-			isWithinBounds: rootState.isWithinBounds,
-			canRemoveOnDropOut: canRemoveOnDropOut || false,
-		});
+		ondragstart?.(dragStartEvent(rootState, 'pointer', currItem));
 
 		document.addEventListener('pointermove', handlePointerMove, { signal });
 		document.addEventListener('pointerup', handlePointerUp, { signal });
@@ -422,7 +412,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 	function handlePointerMove(e: PointerEvent) {
 		if (!isActivePointer(e, pointerId)) return;
 
-		if (!isPointerStartingDrag && !isPointerDragging) return;
+		if (!isPointerStartingDragOrDragging) return;
 
 		lastClientX = e.clientX;
 		lastClientY = e.clientY;
@@ -436,21 +426,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 			rootState.pointer = { x: lastClientX, y: lastClientY };
 			updateTargetItem();
 
-			ondrag?.({
-				deviceType: 'pointer',
-				sourceList: ref!,
-				sourceListId: id,
-				sourceListIndex: index,
-				draggedItem: rootState.draggedItem,
-				draggedItemId: rootState.draggedItem.id,
-				draggedItemIndex: getIndex(rootState.draggedItem),
-				targetItem: rootState.targetItem,
-				targetItemId: rootState.targetItem ? rootState.targetItem.id : null,
-				targetItemIndex: rootState.targetItem ? getIndex(rootState.targetItem) : null,
-				isWithinBounds: rootState.isWithinBounds,
-				canRemoveOnDropOut: canRemoveOnDropOut || false,
-				...getPeerTargetFields(crossList, rootState),
-			});
+			ondrag?.(dragEvent(rootState, 'pointer'));
 
 			if (autoScroll && scrollableAncestor && canScroll(scrollableAncestor))
 				autoScroll.update(scrollableAncestor, lastClientX, lastClientY, isScrollingDocument);
@@ -498,6 +474,18 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		pointerSession = endPointerSession(pointerSession);
 		scrollEventTarget = removeScrollListener(scrollEventTarget, handleScroll);
 		if (rootState.draggedItem) handlePointerAndKeyboardDrop(rootState.draggedItem, 'ptr-cancel');
+	}
+
+	function announcementContext(draggedItem: HTMLLIElement, draggedItemIndex: number) {
+		return {
+			sourceList: ref!,
+			sourceListIndex: index,
+			draggedItem,
+			draggedItemIndex,
+			draggedItemType: draggedItem.querySelector('.ssl-root')
+				? ('list' as const)
+				: ('item' as const),
+		};
 	}
 
 	async function handleKeyDown(e: KeyboardEvent, target = e.target as HTMLElement) {
@@ -566,36 +554,18 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 					rootState.dragState = 'kbd-drag-starting';
 					crossList?.start(rootState, rootState.focusedItem);
 
-					ondragstart?.({
-						deviceType: 'keyboard',
-						sourceList: ref!,
-						sourceListId: id,
-						sourceListIndex: index,
-						draggedItem: rootState.focusedItem,
-						draggedItemId: rootState.focusedItem.id,
-						draggedItemIndex: draggedIndex,
-						isWithinBounds: rootState.isWithinBounds,
-						canRemoveOnDropOut: canRemoveOnDropOut || false,
-					});
+					ondragstart?.(dragStartEvent(rootState, 'keyboard', rootState.focusedItem, draggedIndex));
 
-					announcement = _announcements.lifted({
-						sourceList: ref!,
-						sourceListIndex: index,
-						draggedItem: rootState.draggedItem,
-						draggedItemIndex: draggedIndex,
-						draggedItemType: rootState.draggedItem?.querySelector('.ssl-root') ? 'list' : 'item',
-					});
+					announcement = _announcements.lifted(
+						announcementContext(rootState.draggedItem, draggedIndex)
+					);
 				} else {
 					if (!rootState.draggedItem) return;
 
 					const draggedIndex = getIndex(rootState.draggedItem);
 					const targetIndex = rootState.targetItem ? getIndex(rootState.targetItem) : null;
 					announcement = _announcements.dropped({
-						sourceList: ref!,
-						sourceListIndex: index,
-						draggedItem: rootState.draggedItem,
-						draggedItemIndex: draggedIndex,
-						draggedItemType: rootState.draggedItem?.querySelector('.ssl-root') ? 'list' : 'item',
+						...announcementContext(rootState.draggedItem, draggedIndex),
 						targetList: crossList?.targetList?.ref ?? null,
 						targetListIndex: crossList?.targetList?.index ?? null,
 						targetItem: crossList?.targetList?.targetItem ?? rootState.targetItem,
@@ -689,28 +659,10 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 					await tick();
 					if (!rootState.targetItem) return;
 
-					ondrag?.({
-						deviceType: 'keyboard',
-						sourceList: ref!,
-						sourceListId: id,
-						sourceListIndex: index,
-						draggedItem: rootState.draggedItem,
-						draggedItemId: rootState.draggedItem.id,
-						draggedItemIndex: draggedIndex,
-						targetItem: rootState.targetItem,
-						targetItemId: rootState.targetItem.id,
-						targetItemIndex: targetIndex,
-						isWithinBounds: rootState.isWithinBounds,
-						canRemoveOnDropOut: canRemoveOnDropOut || false,
-						...getPeerTargetFields(crossList, rootState),
-					});
+					ondrag?.(dragEvent(rootState, 'keyboard', draggedIndex, targetIndex));
 
 					announcement = _announcements.dragged({
-						sourceList: ref!,
-						sourceListIndex: index,
-						draggedItem: rootState.draggedItem,
-						draggedItemIndex: draggedIndex,
-						draggedItemType: rootState.draggedItem?.querySelector('.ssl-root') ? 'list' : 'item',
+						...announcementContext(rootState.draggedItem, draggedIndex),
 						targetList: crossList?.targetList?.ref,
 						targetListIndex: crossList?.targetList?.index,
 						targetItem: crossList?.targetList?.targetItem ?? rootState.targetItem,
@@ -779,28 +731,10 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 					rootState.dragState = 'kbd-dragging';
 
 					await tick();
-					ondrag?.({
-						deviceType: 'keyboard',
-						sourceList: ref!,
-						sourceListId: id,
-						sourceListIndex: index,
-						draggedItem: rootState.draggedItem,
-						draggedItemId: rootState.draggedItem.id,
-						draggedItemIndex: draggedIndex,
-						targetItem: rootState.targetItem,
-						targetItemId: rootState.targetItem!.id,
-						targetItemIndex: targetIndex,
-						isWithinBounds: rootState.isWithinBounds,
-						canRemoveOnDropOut: canRemoveOnDropOut || false,
-						...getPeerTargetFields(crossList, rootState),
-					});
+					ondrag?.(dragEvent(rootState, 'keyboard', draggedIndex, targetIndex));
 
 					announcement = _announcements.dragged({
-						sourceList: ref!,
-						sourceListIndex: index,
-						draggedItem: rootState.draggedItem,
-						draggedItemIndex: draggedIndex,
-						draggedItemType: rootState.draggedItem?.querySelector('.ssl-root') ? 'list' : 'item',
+						...announcementContext(rootState.draggedItem, draggedIndex),
 						targetList: crossList?.targetList?.ref,
 						targetListIndex: crossList?.targetList?.index,
 						targetItem: crossList?.targetList?.targetItem ?? rootState.targetItem!,
@@ -823,13 +757,9 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 				shouldScrollIntoView = true;
 
 				const draggedIndex = getIndex(rootState.draggedItem);
-				announcement = _announcements.canceled({
-					sourceList: ref!,
-					sourceListIndex: index,
-					draggedItem: rootState.draggedItem,
-					draggedItemIndex: draggedIndex,
-					draggedItemType: rootState.draggedItem?.querySelector('.ssl-root') ? 'list' : 'item',
-				});
+				announcement = _announcements.canceled(
+					announcementContext(rootState.draggedItem, draggedIndex)
+				);
 
 				handlePointerAndKeyboardDrop(rootState.draggedItem, 'kbd-cancel');
 			}
@@ -855,10 +785,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		}
 	}
 
-	async function handlePointerAndKeyboardDrop(
-		element: HTMLElement,
-		action: 'ptr-drop' | 'ptr-cancel' | 'kbd-drop' | 'kbd-cancel'
-	) {
+	async function handlePointerAndKeyboardDrop(element: HTMLElement, action: DropAction) {
 		if (!rootState.draggedItem || isDropping) return;
 
 		isDropping = true;
@@ -925,28 +852,13 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 
 	function finalizePointerAndKeyboardDrop(
 		element: HTMLElement,
-		action: 'ptr-drop' | 'ptr-cancel' | 'kbd-drop' | 'kbd-cancel',
+		action: DropAction,
 		draggedIndex: number,
 		targetIndex: number | null
 	) {
 		if (isDestroyed) return;
 
-		ondrop?.({
-			deviceType: action.startsWith('ptr') ? 'pointer' : 'keyboard',
-			sourceList: ref!,
-			sourceListId: id,
-			sourceListIndex: index,
-			draggedItem: rootState.draggedItem!,
-			draggedItemId: rootState.draggedItem!.id,
-			draggedItemIndex: draggedIndex,
-			targetItem: rootState.targetItem,
-			targetItemId: rootState.targetItem ? rootState.targetItem.id : null,
-			targetItemIndex: targetIndex,
-			isWithinBounds: rootState.isWithinBounds,
-			canRemoveOnDropOut: canRemoveOnDropOut || false,
-			isCanceled: action.endsWith('cancel'),
-			...getPeerTargetFields(crossList, rootState),
-		});
+		ondrop?.(dropEvent(rootState, action, draggedIndex, targetIndex));
 
 		const dropDuration = Math.max(
 			_transition.duration,
@@ -989,9 +901,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		}
 	}
 
-	async function handlePointerAndKeyboardDragEnd(
-		action: 'ptr-drop' | 'ptr-cancel' | 'kbd-drop' | 'kbd-cancel'
-	) {
+	async function handlePointerAndKeyboardDragEnd(action: DropAction) {
 		isDropping = false;
 		pointerSession = endPointerSession(pointerSession);
 
@@ -1004,8 +914,8 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		}
 
 		const draggedItem = rootState.draggedItem;
-		const targetItem = rootState.targetItem;
-		const peerTargetFields = getPeerTargetFields(crossList, rootState);
+		// Capture peer fields before releasing the cross-list target.
+		const event = dropEvent(rootState, action);
 
 		// Svelte does not retain focus when elements are moved (even when keyed), so we’ll store the
 		// focused element inside the list before `ondragend` lets the consumer sort the items.
@@ -1019,22 +929,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		rootState.dragState = 'idle';
 		removeFixedOriginProbe(ref!);
 
-		ondragend?.({
-			deviceType: action.startsWith('ptr') ? 'pointer' : 'keyboard',
-			sourceList: ref!,
-			sourceListId: id,
-			sourceListIndex: index,
-			draggedItem,
-			draggedItemId: draggedItem.id,
-			draggedItemIndex: getIndex(draggedItem),
-			targetItem,
-			targetItemId: targetItem ? targetItem.id : null,
-			targetItemIndex: targetItem ? getIndex(targetItem) : null,
-			isWithinBounds: rootState.isWithinBounds,
-			canRemoveOnDropOut: canRemoveOnDropOut || false,
-			isCanceled: action.endsWith('cancel'),
-			...peerTargetFields,
-		});
+		ondragend?.(event);
 
 		if (typeof pointerId === 'number' && draggedItem?.hasPointerCapture(pointerId))
 			draggedItem?.releasePointerCapture(pointerId);

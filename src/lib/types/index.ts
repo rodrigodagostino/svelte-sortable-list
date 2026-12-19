@@ -5,3 +5,4 @@ export * from './exposed.js';
 export * from './modules.js';
 export * from './props.js';
 export * from './states.js';
+export * from './transitions.js';

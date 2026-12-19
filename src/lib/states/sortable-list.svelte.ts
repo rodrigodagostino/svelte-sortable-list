@@ -1,3 +1,4 @@
+import type { DragPhase } from '#lib/core/drag/phases.js';
 import type {
 	CrossListModule,
 	SortableListRootProps as RootProps,
@@ -12,21 +13,17 @@ export class SortableListRootState {
 	isSource: boolean = $state(false);
 	isTarget: boolean = $state(false);
 	props: RootProps = $state.raw({});
-	dragState:
-		| 'idle'
-		| 'ptr-drag-starting'
-		| 'ptr-dragging'
-		| 'ptr-drop-starting'
-		| 'ptr-dropping'
-		| 'ptr-canceling'
-		| 'ptr-removing'
-		| 'kbd-drag-starting'
-		| 'kbd-dragging'
-		| 'kbd-dropping'
-		| 'kbd-canceling' = $state('idle');
+	dragState: DragPhase = $state('idle');
 	draggedItem: HTMLLIElement | null = $state(null);
 	targetItem: HTMLLIElement | null = $state(null);
 	focusedItem: HTMLLIElement | null = $state(null);
+	get isPointerDrag() {
+		return this.dragState.startsWith('ptr');
+	}
+	get isKeyboardDrag() {
+		return this.dragState.startsWith('kbd');
+	}
+
 	rect: DOMRect | null = null;
 	itemRects: ItemRect[] | null = $state.raw(null);
 	pointer: { x: number; y: number } | null = $state.raw(null);

@@ -7,5 +7,6 @@ export * from './events.js';
 export * from './exposed.js';
 export * from './styles.js';
 export * from './timing.js';
+export * from './transitions.js';
 export * from './visibility.js';
 export * from './whereabouts.js';

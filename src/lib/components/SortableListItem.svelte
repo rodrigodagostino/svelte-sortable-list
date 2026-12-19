@@ -28,7 +28,8 @@ Serves as an individual item within `<SortableList.Root>`. Holds the data and co
 	import type { Attachment } from 'svelte/attachments';
 	import SortableListPlaceholder from '#lib/components/SortableListPlaceholder.svelte';
 	import { getSortableListRootState, setSortableListItemState } from '#lib/states/index.js';
-	import { scaleFly } from '#lib/transitions/index.js';
+	import { isKeyboardActive } from '#lib/core/drag/phases.js';
+	import { cross } from '#lib/transitions/index.js';
 	import type { SortableListItemProps as ItemProps } from '#lib/types/props.js';
 	import {
 		calculateTranslate,
@@ -59,20 +60,10 @@ Serves as an individual item within `<SortableList.Root>`. Holds the data and co
 	const itemState = setSortableListItemState();
 
 	function defaultTransition(node: HTMLElement) {
-		if (rootState.crossList?.crossingItemId === node.dataset.itemId) return {};
-		const config = scaleFly(node, {
+		return cross(node, rootState.crossList, {
 			duration: rootState.props.transition?.duration,
 			axis: rootState.props.direction === 'vertical' ? 'y' : 'x',
 		});
-		// Svelte caches this config while a transition is in flight (an outro that starts
-		// mid-intro reuses the intro’s config), so the crossing check must also run when
-		// each direction starts, not only when the config is created.
-		return {
-			...config,
-			get duration() {
-				return rootState.crossList?.crossingItemId === node.dataset.itemId ? 0 : config.duration;
-			},
-		};
 	}
 	const _transitionIn = untrack(() => transitionIn) || defaultTransition;
 	const _transitionOut = untrack(() => transitionOut) || defaultTransition;
@@ -128,11 +119,11 @@ Serves as an individual item within `<SortableList.Root>`. Holds the data and co
 	const _isLocked = $derived(isLocked || rootState.props.isLocked);
 	const _isDisabled = $derived(isDisabled || rootState.props.isDisabled);
 
-	const isPointerDrag = $derived(rootState.dragState.startsWith('ptr'));
+	const isPointerDrag = $derived(rootState.isPointerDrag);
 	const isPointerStartingDrop = $derived(rootState.dragState === 'ptr-drop-starting');
 	const isPointerDropping = $derived(rootState.dragState === 'ptr-dropping');
-	const isKeyboardDrag = $derived(rootState.dragState.startsWith('kbd'));
-	const isKeyboardStartingDragOrDragging = $derived(rootState.dragState.startsWith('kbd-drag'));
+	const isKeyboardDrag = $derived(rootState.isKeyboardDrag);
+	const isKeyboardStartingDragOrDragging = $derived(isKeyboardActive(rootState.dragState));
 	const areInteractiveElementsTabbable = $derived(
 		!isKeyboardStartingDragOrDragging && isFocused && !_isDisabled
 	);
