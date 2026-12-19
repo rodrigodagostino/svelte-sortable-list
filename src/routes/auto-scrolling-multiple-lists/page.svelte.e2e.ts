@@ -59,6 +59,85 @@ test.describe('Sortable List - Auto Scrolling Multiple Lists', () => {
 		await expect(doingList.locator('[data-item-id="to-do-item-1"]')).toBeVisible();
 	});
 
+	test('should keep the window scroll position when dropping an item into another list after auto scrolling using mouse', async ({
+		page,
+	}) => {
+		// Get the viewport size
+		const viewport = page.viewportSize();
+		if (!viewport) throw new Error('Could not get viewport size');
+
+		// Find the «To Do» and «Doing» list roots
+		const toDoList = page.locator('[data-list-id="to-do"]');
+		const doingList = page.locator('[data-list-id="doing"]');
+
+		// Find the dragged item (To Do Item 1) and the target item (Doing Item 1), both visible
+		// without scrolling
+		const draggedItem = page.locator('[data-item-id="to-do-item-1"]:not(.ssl-placeholder)');
+		const targetItem = doingList.locator('[data-item-id="doing-item-1"]:not(.ssl-placeholder)');
+
+		// Scroll both items into view before reading their bounding boxes — needed on narrower
+		// viewports (e.g. Mobile Chrome), where the three lists overflow horizontally.
+		await draggedItem.scrollIntoViewIfNeeded();
+		await targetItem.scrollIntoViewIfNeeded();
+
+		const draggedBox = await draggedItem.boundingBox();
+		const targetBox = await targetItem.boundingBox();
+		if (!draggedBox || !targetBox)
+			throw new Error('Could not get To Do Item 1 or Doing Item 1 bounding box');
+
+		// Start the drag from the center of the dragged item
+		await page.mouse.move(
+			draggedBox.x + draggedBox.width / 2,
+			draggedBox.y + draggedBox.height / 2
+		);
+		await page.mouse.down();
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'ptr-drag-starting');
+
+		// Move to the bottom edge of the viewport to trigger auto scroll
+		await page.mouse.move(
+			draggedBox.x + draggedBox.width / 2,
+			viewport.height - 80,
+			{ steps: 40 } // Smooth movement
+		);
+
+		// Wait for the auto scroll to move the original position of To Do Item 1 above the viewport
+		await page.waitForTimeout(1000);
+
+		// Move over the «Doing» list in the middle of the viewport to stop auto scrolling
+		await page.mouse.move(
+			targetBox.x + targetBox.width / 2,
+			viewport.height / 2,
+			{ steps: 40 } // Smooth movement
+		);
+		await expect(doingList).toHaveAttribute('data-is-target', 'true');
+
+		// Wait for the placeholder to finish moving into the target position
+		const placeholder = doingList.locator('.ssl-placeholder');
+		await expect(placeholder).toBeInViewport();
+		await page.waitForTimeout(500);
+
+		// Get the window scroll position and the placeholder position before dropping
+		const placeholderBox = await placeholder.boundingBox();
+		if (!placeholderBox) throw new Error('Could not get the «Doing» placeholder bounding box');
+		const scrollBeforeDrop = await page.evaluate(() => window.scrollY);
+		expect(scrollBeforeDrop).toBeGreaterThan(draggedBox.y + draggedBox.height);
+
+		// Release the mouse to drop
+		await page.mouse.up();
+		await expect(draggedItem).toHaveAttribute('data-drag-state', 'idle');
+
+		// Verify closing the gap in «To Do» didn’t scroll the window
+		const scrollAfterDrop = await page.evaluate(() => window.scrollY);
+		expect(scrollAfterDrop).toBe(scrollBeforeDrop);
+
+		// Verify To Do Item 1 took the placeholder’s position in «Doing»
+		await expect(toDoList.locator('[data-item-id="to-do-item-1"]')).toHaveCount(0);
+		const droppedItem = doingList.locator('[data-item-id="to-do-item-1"]:not(.ssl-placeholder)');
+		const droppedBox = await droppedItem.boundingBox();
+		if (!droppedBox) throw new Error('Could not get To Do Item 1 bounding box after dropping');
+		expect(droppedBox.y).toBeCloseTo(placeholderBox.y, 0);
+	});
+
 	test('should skip the transition of the peer list items shifted outside the viewport using mouse', async ({
 		page,
 	}) => {

@@ -280,6 +280,11 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 			touch-action: none;
 		}
 
+		/* Closing the source gap above the viewport must not scroll the drop target (required in Firefox). */
+		&[data-is-group-dragging='true'] {
+			overflow-anchor: none;
+		}
+
 		&[aria-orientation='vertical'] {
 			flex-direction: column;
 
