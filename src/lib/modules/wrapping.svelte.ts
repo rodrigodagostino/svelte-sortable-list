@@ -2,6 +2,7 @@ import { untrack } from 'svelte';
 import type { SortableListRootState as RootState } from '#lib/states/index.js';
 import type { ItemRect, WrappingModule } from '#lib/types/index.js';
 import {
+	getClosestScrollableAncestor,
 	getCollidingItemRect,
 	getIndex,
 	getItemRectWithOffset,
@@ -30,6 +31,32 @@ function cancelAnimations(animations: Animation[]) {
 	animations.length = 0;
 }
 
+function getAnimationBounds(state: RootState, placeholder: DOMRect) {
+	const { clientWidth, clientHeight } = document.documentElement;
+	const container = getClosestScrollableAncestor(state.ref!);
+	const rect = container === document.documentElement ? null : container?.getBoundingClientRect();
+
+	// Keep one extra slot around the visible area, as getVisibleRange does for pointer drags.
+	const slotWidth = placeholder.width + state.props.gap!;
+	const slotHeight = placeholder.height + state.props.gap!;
+	return {
+		left: (rect ? Math.max(0, rect.left) : 0) - slotWidth,
+		right: (rect ? Math.min(clientWidth, rect.right) : clientWidth) + slotWidth,
+		top: (rect ? Math.max(0, rect.top) : 0) - slotHeight,
+		bottom: (rect ? Math.min(clientHeight, rect.bottom) : clientHeight) + slotHeight,
+	};
+}
+
+// Keep items that enter, leave or cross the buffered viewport during the move.
+function isOffscreen(start: DOMRect, end: DOMRect, bounds: ReturnType<typeof getAnimationBounds>) {
+	return (
+		(start.bottom <= bounds.top && end.bottom <= bounds.top) ||
+		(start.top >= bounds.bottom && end.top >= bounds.bottom) ||
+		(start.right <= bounds.left && end.right <= bounds.left) ||
+		(start.left >= bounds.right && end.left >= bounds.right)
+	);
+}
+
 function animateItems(
 	state: RootState,
 	elements: HTMLLIElement[],
@@ -39,10 +66,15 @@ function animateItems(
 ) {
 	const animations: Animation[] = [];
 	const range = state.visibleRange;
+	const bounds = state.isKeyboardDrag ? getAnimationBounds(state, after[placeholderIndex]) : null;
 	before.forEach((start, index) => {
-		if (range && index !== placeholderIndex && (index < range.first || index > range.last)) return;
-		const x = start.x - after[index].x;
-		const y = start.y - after[index].y;
+		const end = after[index];
+		if (index !== placeholderIndex) {
+			if (range && (index < range.first || index > range.last)) return;
+			if (bounds && isOffscreen(start, end, bounds)) return;
+		}
+		const x = start.x - end.x;
+		const y = start.y - end.y;
 		if (!x && !y) return;
 
 		animations.push(
@@ -78,7 +110,11 @@ function reflow(
 			)
 		: undefined;
 
-	return { slots, blocked, animations: animateItems(state, sorted, before, after, to) };
+	return {
+		slots,
+		blocked,
+		animations: before.length ? animateItems(state, sorted, before, after, to) : [],
+	};
 }
 
 export function wrapping(): WrappingModule {

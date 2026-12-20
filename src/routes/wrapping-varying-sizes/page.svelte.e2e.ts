@@ -19,6 +19,14 @@ async function getLayout(root: Locator) {
 	});
 }
 
+async function getAnimatedItems(root: Locator) {
+	return root.evaluate((list) =>
+		Array.from(list.children)
+			.filter((item) => item.getAnimations().length)
+			.map((item) => (item.classList.contains('ssl-placeholder') ? 'placeholder' : item.id))
+	);
+}
+
 async function startDrag(page: Page, id: number, height?: number) {
 	if (height) await page.setViewportSize({ width: 1280, height });
 
@@ -217,6 +225,81 @@ test.describe('Sortable List - Wrapping with Varying Sizes', () => {
 		await page.keyboard.press('Escape');
 		await expect(root).toHaveAttribute('data-drag-state', 'idle');
 		expect(await getLayout(root)).toEqual(initial);
+	});
+
+	test('should animate only the rows near the viewport when dragging List Item 1 with the keyboard', async ({
+		page,
+	}) => {
+		// Show the first row and leave the second row just below the viewport
+		await page.setViewportSize({ width: 1280, height: 165 });
+		const root = page.locator('.ssl-root');
+		const initial = await getLayout(root);
+		const item = root.locator('#list-item-1');
+
+		// Focus List Item 1 and move it to the last position
+		await item.focus();
+		await page.keyboard.press('Space');
+		await expect(item).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
+		await page.keyboard.press('End');
+		await expect(item).toHaveAttribute('data-drag-state', 'kbd-dragging');
+
+		// Verify the placeholder, visible items and items entering the next row animate
+		const animated = await getAnimatedItems(root);
+		expect(animated).toContain('placeholder');
+		expect(animated).toContain('list-item-2');
+		expect(animated).toContain('list-item-7');
+		expect(animated).toContain('list-item-10');
+		expect(animated).not.toContain('list-item-15');
+
+		// Verify List Item 15 moved even though it skipped the animation
+		const preview = await getLayout(root);
+		expect(preview['list-item-15']).not.toEqual(initial['list-item-15']);
+
+		// Drop List Item 1 and verify the final layout matches the preview
+		await page.keyboard.press('Space');
+		await expect(root).toHaveAttribute('data-drag-state', 'idle');
+		await expect(root.locator('.ssl-item').last()).toHaveId('list-item-1');
+		expect(await getLayout(root)).toEqual(preview);
+	});
+
+	test('should update the animated rows after scrolling a container during a keyboard drag', async ({
+		page,
+	}) => {
+		// Keep the whole list inside the viewport and limit the container to the first row
+		await page.setViewportSize({ width: 1280, height: 840 });
+		const root = page.locator('.ssl-root');
+		const container = page.locator('.app-main .container');
+		await container.evaluate((element) => {
+			element.style.height = '120px';
+			element.style.overflow = 'auto';
+		});
+
+		// Move List Item 1 to the end and verify only the rows near the top animate
+		const item = root.locator('#list-item-1');
+		await item.focus();
+		await page.keyboard.press('Space');
+		await expect(item).toHaveAttribute('data-drag-state', 'kbd-drag-starting');
+		await page.keyboard.press('End');
+		await expect(item).toHaveAttribute('data-drag-state', 'kbd-dragging');
+		const before = await getAnimatedItems(root);
+		expect(before).toContain('list-item-2');
+		expect(before).not.toContain('list-item-15');
+
+		// Wait for the preview to settle and scroll to the last row
+		await getLayout(root);
+		await container.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+
+		// Move back to the first position and verify the animated rows follow the scroll
+		await page.keyboard.press('Home');
+		const after = await getAnimatedItems(root);
+		expect(after).toContain('placeholder');
+		expect(after).toContain('list-item-15');
+		expect(after).not.toContain('list-item-2');
+
+		// Cancel the drag and verify List Item 1 is back in its original position
+		await page.keyboard.press('Escape');
+		await expect(root).toHaveAttribute('data-drag-state', 'idle');
+		await expect(root.locator('.ssl-item').first()).toHaveId('list-item-1');
 	});
 
 	test('should shrink a stretched item to fit its new row with transitions disabled', async ({
