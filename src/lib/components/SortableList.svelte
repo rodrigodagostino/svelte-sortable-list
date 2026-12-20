@@ -13,7 +13,6 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 - `transition`: controls the animation played when an item is dropped, translated, added and removed. Each omitted field uses its own default.
   - `duration`: time the transitions for the items (dropping, translation, addition, removal) take to complete (in milliseconds). Assign it a value of `0` to remove animations. Default: `320`.
   - `easing`: rate at which the item’s transition progresses over the duration. Accepts any value valid for the CSS `transition-timing-function` property. Currently it only affects the dragged item drop transition. Default: `cubic-bezier(0.2, 1, 0.1, 1)`.
-- `hasWrapping`: if `true`, items can wrap onto multiple lines. Default: `false`.
 - `hasLockedAxis`: if `true`, prevents the dragged item from moving away from the main axis. Default: `false`.
 - `hasBounds`: if `true`, items will only be draggable inside the list limits. Default: `false`.
 - `canClearOnDragOut`: if `true`, the target item will be cleared when the dragged item (by a pointing device) does not collide with any of the items in the list. Default: `false`.
@@ -54,6 +53,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 	import type {
 		AutoScrollModule,
 		CrossListModule,
+		WrappingModule,
 		SortableListRootProps as RootProps,
 	} from '#lib/types/index.js';
 	import {
@@ -75,7 +75,6 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 		direction = 'vertical',
 		delay = 0,
 		transition = undefined,
-		hasWrapping = false,
 		hasLockedAxis = false,
 		hasBounds = false,
 		canClearOnDragOut = false,
@@ -104,7 +103,9 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 	const _modules = untrack(() => modules) ?? [];
 	const autoScroll = _modules.find((m): m is AutoScrollModule => m.kind === 'autoScroll');
 	const crossList = _modules.find((m): m is CrossListModule => m.kind === 'crossList');
+	const wrapping = _modules.find((m): m is WrappingModule => m.kind === 'wrapping');
 	rootState.crossList = crossList;
+	rootState.wrapping = wrapping?.register(rootState);
 	const group = crossList?.group;
 	const _announcements = $derived(announcements || announce);
 
@@ -117,7 +118,6 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 			direction,
 			delay,
 			transition: _transition,
-			hasWrapping,
 			hasLockedAxis,
 			hasBounds,
 			canClearOnDragOut,
@@ -204,7 +204,7 @@ Serves as the primary container. Provides the main structure, the drag-and-drop 
 	{id}
 	class={classes}
 	style:--ssl-gap="{gap}px"
-	style:--ssl-wrap={hasWrapping ? 'wrap' : 'nowrap'}
+	style:--ssl-wrap={wrapping && direction === 'horizontal' ? 'wrap' : 'nowrap'}
 	style:--ssl-transition-duration="{_transition.duration}ms"
 	style:--ssl-transition-easing={_transition.easing}
 	data-list-id={id}

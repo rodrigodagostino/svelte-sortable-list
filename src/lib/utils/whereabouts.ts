@@ -1,5 +1,3 @@
-import type { ItemRect } from '#lib/types/data-extraction.js';
-
 /**
  * Returns the items owned by `list`. Nested lists hold their own items,
  * so only the direct children of this list are taken into account.
@@ -33,10 +31,6 @@ export function getItemSibling(item: HTMLLIElement, step: -1 | 1, isPlaceholderS
 		sibling = sibling[step === -1 ? 'previousElementSibling' : 'nextElementSibling'];
 
 	return (sibling as HTMLLIElement | null) ?? item;
-}
-
-export function isInSameRow(a: DOMRect | ItemRect, b: DOMRect | ItemRect) {
-	return (a.y >= b.y && a.bottom <= b.bottom) || (a.y <= b.y && a.bottom >= b.bottom);
 }
 
 export const INTERACTIVE_ELEMENTS = new Set([

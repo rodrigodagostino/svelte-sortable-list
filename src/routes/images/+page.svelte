@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { SortableList, removeItem, sortItems } from '#lib/index.js';
+	import { wrapping } from '#lib/modules/index.js';
 	import { getLayoutState } from '../states.svelte.js';
 	import '#lib/styles.css';
 
@@ -129,7 +130,12 @@
 	<title>Images — Svelte Sortable List</title>
 </svelte:head>
 
-<SortableList.Root {...layoutState.props} ondrop={handleDrop} ondragend={handleDragEnd}>
+<SortableList.Root
+	{...layoutState.props}
+	modules={[wrapping()]}
+	ondrop={handleDrop}
+	ondragend={handleDragEnd}
+>
 	{#each items as item, index (item.id)}
 		<SortableList.Item {...item} {index}>
 			<img class="ssl-item-image" src={item.imgUrl} alt="" />

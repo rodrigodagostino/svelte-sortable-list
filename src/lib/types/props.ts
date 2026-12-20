@@ -10,7 +10,7 @@ import type {
 	DragEndEvent,
 	DestroyedEvent,
 } from './events.js';
-import type { AutoScrollModule, SortableListModule } from './modules.js';
+import type { AutoScrollModule, SortableListModule, WrappingModule } from './modules.js';
 
 interface SortableListRootBaseProps extends Pick<
 	AriaAttributes & {
@@ -41,8 +41,6 @@ interface SortableListRootBaseProps extends Pick<
 			| 'step-end'
 			| string;
 	};
-	/** If `true`, items can wrap onto multiple lines. Default: `false`. */
-	hasWrapping?: boolean;
 	/** Prevents the dragged item from moving away from the main axis. Default: `false`. */
 	hasLockedAxis?: boolean;
 	/** Items will only be draggable inside the list limits. Default: `false`. */
@@ -75,9 +73,9 @@ interface SortableListRootBaseProps extends Pick<
 	ondestroyed?: (event: DestroyedEvent) => void;
 }
 
-interface SortableListRootAutoScrollProps extends SortableListRootBaseProps {
+interface SortableListRootUngroupedProps extends SortableListRootBaseProps {
 	/** Opt-in features. Read once at mount. Default: no modules. */
-	modules?: AutoScrollModule[];
+	modules?: (AutoScrollModule | WrappingModule)[];
 	/** Unique identifier for each list. Default: `undefined`. */
 	id?: string;
 	/** Position of the list in the group. Default: `undefined`. */
@@ -93,8 +91,7 @@ interface SortableListRootCrossListProps extends SortableListRootBaseProps {
 	index: number;
 }
 
-export type SortableListRootProps =
-	SortableListRootAutoScrollProps | SortableListRootCrossListProps;
+export type SortableListRootProps = SortableListRootUngroupedProps | SortableListRootCrossListProps;
 
 export interface SortableListItemProps extends Pick<
 	AriaAttributes,

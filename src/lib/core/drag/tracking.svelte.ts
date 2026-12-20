@@ -1,5 +1,4 @@
 import { flushSync } from 'svelte';
-import { createWrappingPreview } from '../positioning/wrapping.svelte.js';
 import type { SortableListRootState as RootState } from '#lib/states/index.js';
 import {
 	addScrollListener,
@@ -26,7 +25,6 @@ export type Tracking = ReturnType<typeof createTracking>;
 // Scroll events and pointer moves share a frame budget. Only pointer moves emit ondrag.
 export function createTracking(rootState: RootState, autoScroll?: AutoScrollModule) {
 	const { crossList } = rootState;
-	createWrappingPreview(rootState);
 	const ref = $derived(rootState.ref);
 	const scrollableAncestor = $derived(ref ? getClosestScrollableAncestor(ref) : undefined);
 	let scrollOrigin = { left: 0, top: 0 };
@@ -70,17 +68,11 @@ export function createTracking(rootState: RootState, autoScroll?: AutoScrollModu
 
 		// Offset the dragged rect by the current scroll.
 		const draggedRectWithOffset = getItemRectWithOffset(draggedRect, rootState.scrollOffset);
-		const preview = rootState.wrappedPreview;
-		const collidingItemRect = getCollidingItemRect(
-			draggedRectWithOffset,
-			preview?.slots ?? rootState.itemRects
-		);
-		if (preview?.blocked) {
-			if (preview.blocked === collidingItemRect) return;
-			preview.blocked = undefined;
-		}
-		if (collidingItemRect) {
-			rootState.targetItem = collidingItemRect.ref;
+		const target = rootState.isWrapping
+			? rootState.wrapping!.getTarget(draggedRectWithOffset, rootState.itemRects)
+			: getCollidingItemRect(draggedRectWithOffset, rootState.itemRects)?.ref;
+		if (target) {
+			rootState.targetItem = target;
 			if (crossList) crossList.targetList = null;
 			return;
 		} else if (rootState.props.canClearOnDragOut && !rootState.isWithinBounds)
@@ -157,7 +149,7 @@ export function createTracking(rootState: RootState, autoScroll?: AutoScrollModu
 				? rootState.focusedItem
 				: crossList?.targetList
 					? crossList.targetList.targetItem
-					: rootState.wrappedPreview
+					: rootState.wrapping?.placeholderRect
 						? getPlaceholder(rootState.ref!)
 						: rootState.targetItem;
 

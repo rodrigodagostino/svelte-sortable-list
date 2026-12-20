@@ -5,7 +5,6 @@ import {
 	calculateTranslateWithAlignment,
 	getIndex,
 	getItemRect,
-	isInSameRow,
 	toFixedPosition,
 } from '#lib/utils/index.js';
 import {
@@ -37,7 +36,7 @@ export function createItemPosition(rootState: RootState, item: Item) {
 
 	const targetRect = $derived(scrolledRect(rootState, targetIndex));
 	const placeholderRect = $derived(
-		item.isDragged ? rootState.wrappedPreview?.placeholderRect : undefined
+		item.isDragged ? rootState.wrapping?.placeholderRect : undefined
 	);
 	const size = $derived(
 		placeholderRect && (rootState.isKeyboardDrag || rootState.dragState.includes('drop'))
@@ -134,21 +133,9 @@ export function createItemPosition(rootState: RootState, item: Item) {
 
 		const step = item.index > draggedIndex! ? -1 : 1;
 		const direction = rootState.isRTL ? -step : step;
-		const neighborRect = rootState.itemRects![item.index + step];
-		const isSameRow = isInSameRow(rect!, neighborRect);
-
-		const x =
-			rootState.props.direction === 'vertical'
-				? 0
-				: isSameRow
-					? direction * (draggedRect!.width + rootState.props.gap!)
-					: neighborRect.right - rect!.right;
-		const y =
-			rootState.props.direction === 'vertical'
-				? direction * (draggedRect!.height + rootState.props.gap!)
-				: isSameRow
-					? 0
-					: calculateTranslateWithAlignment(rootState.ref!, neighborRect, rect!);
+		const vertical = rootState.props.direction === 'vertical';
+		const x = vertical ? 0 : direction * (draggedRect!.width + rootState.props.gap!);
+		const y = vertical ? direction * (draggedRect!.height + rootState.props.gap!) : 0;
 
 		return `translate3d(${x}px, ${y}px, 0)`;
 	}

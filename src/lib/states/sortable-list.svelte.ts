@@ -1,6 +1,7 @@
 import type { DragPhase } from '#lib/core/drag/phases.js';
 import type {
 	CrossListModule,
+	WrappingState,
 	SortableListRootProps as RootProps,
 	SortableListItemProps as ItemProps,
 	ItemRect,
@@ -10,6 +11,7 @@ export class SortableListRootState {
 	/* Configuration and list membership */
 	ref: HTMLUListElement | null = $state.raw(null);
 	props: RootProps = $state.raw({});
+	wrapping: WrappingState | undefined = undefined;
 	crossList: CrossListModule | undefined = undefined;
 	isSource: boolean = $state(false);
 	isTarget: boolean = $state(false);
@@ -27,7 +29,7 @@ export class SortableListRootState {
 		return this.dragState.startsWith('kbd');
 	}
 	get isWrapping() {
-		return this.props.hasWrapping && this.props.direction === 'horizontal';
+		return !!this.wrapping && this.props.direction === 'horizontal';
 	}
 
 	/* Geometry measured during the drag */
@@ -39,8 +41,6 @@ export class SortableListRootState {
 	isWithinBounds: boolean = $state(true);
 	scrollOffset: { left: number; top: number } = $state.raw({ left: 0, top: 0 });
 	visibleRange: { first: number; last: number } | null = null;
-	wrappedPreview: { slots: ItemRect[]; placeholderRect: ItemRect; blocked?: ItemRect } | null =
-		$state.raw(null);
 	// Peer lists use these to finish a drop before handling the next input.
 	handleKeyDown: ((e: KeyboardEvent, target: HTMLElement) => Promise<void>) | null =
 		$state.raw(null);

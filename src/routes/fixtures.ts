@@ -9,7 +9,6 @@ export const defaultRootProps: SortableList.RootProps = {
 		duration: 320,
 		easing: 'cubic-bezier(0.2, 1, 0.1, 1)',
 	},
-	hasWrapping: false,
 	hasLockedAxis: false,
 	hasBounds: false,
 	canClearOnDragOut: false,

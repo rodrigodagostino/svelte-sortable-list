@@ -1,4 +1,5 @@
 import type { SortableListRootState as RootState } from '#lib/states/index.js';
+import type { ItemRect } from './data-extraction.js';
 import type { RegistryList, SourceList, TargetList } from './states.js';
 
 export interface AutoScrollOptions {
@@ -43,4 +44,14 @@ export interface CrossListModule {
 	isOtherDragActive(state: RootState): boolean;
 }
 
-export type SortableListModule = AutoScrollModule | CrossListModule;
+export interface WrappingModule {
+	kind: 'wrapping';
+	register(state: RootState): WrappingState;
+}
+
+export interface WrappingState {
+	readonly placeholderRect: ItemRect | null;
+	getTarget(draggedRect: DOMRect, itemRects: ItemRect[]): HTMLLIElement | null;
+}
+
+export type SortableListModule = AutoScrollModule | CrossListModule | WrappingModule;

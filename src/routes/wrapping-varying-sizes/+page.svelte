@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { SortableList, sortItems, removeItem } from '#lib/index.js';
+	import { wrapping } from '#lib/modules/index.js';
 	import { getLayoutState } from '../states.svelte.js';
 	import '#lib/styles.css';
 
@@ -40,7 +41,12 @@
 	<title>Wrapping with varying sizes — Svelte Sortable List</title>
 </svelte:head>
 
-<SortableList.Root {...layoutState.props} ondrop={handleDrop} ondragend={handleDragEnd}>
+<SortableList.Root
+	{...layoutState.props}
+	modules={[wrapping()]}
+	ondrop={handleDrop}
+	ondragend={handleDragEnd}
+>
 	{#each items as item, index (item.id)}
 		<SortableList.Item id="list-item-{item.id}" {index}>
 			<div class="ssl-item-content" style:width="{item.width}px" style:height="{item.height}px">

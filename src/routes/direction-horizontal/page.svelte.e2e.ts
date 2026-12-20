@@ -18,6 +18,9 @@ test.describe('Sortable List - Direction Horizontal', () => {
 		// Verify the root has horizontal orientation
 		await expect(root).toHaveAttribute('aria-orientation', 'horizontal');
 
+		// Verify the items do not wrap without the wrapping module
+		await expect(root).toHaveCSS('flex-wrap', 'nowrap');
+
 		// Get all items
 		const items = root.locator('.ssl-item');
 

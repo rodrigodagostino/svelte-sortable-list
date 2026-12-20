@@ -1,11 +1,6 @@
 import type { SortableListRootState as RootState } from '#lib/states/index.js';
 import type { ItemRect } from '#lib/types/index.js';
-import {
-	calculateTranslate,
-	calculateTranslateWithAlignment,
-	isInSameRow,
-	keepWithinBounds,
-} from '#lib/utils/index.js';
+import { calculateTranslate, keepWithinBounds } from '#lib/utils/index.js';
 
 export const origin = 'translate3d(0, 0, 0)';
 
@@ -26,11 +21,7 @@ export function targetOffset(
 ) {
 	const vertical = state.props.direction === 'vertical';
 	const x = vertical ? 0 : calculateTranslate('x', target, dragged, draggedIndex, targetIndex);
-	const y = vertical
-		? calculateTranslate('y', target, dragged, draggedIndex, targetIndex)
-		: isInSameRow(dragged, target)
-			? 0
-			: calculateTranslateWithAlignment(state.ref!, target, dragged);
+	const y = vertical ? calculateTranslate('y', target, dragged, draggedIndex, targetIndex) : 0;
 	return { x, y };
 }
 

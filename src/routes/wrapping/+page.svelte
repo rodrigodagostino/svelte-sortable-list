@@ -1,10 +1,14 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { SortableList, sortItems, removeItem } from '#lib/index.js';
+	import { autoScroll, wrapping } from '#lib/modules/index.js';
 	import { getDefaultItems } from '../fixtures.js';
 	import { getLayoutState } from '../states.svelte.js';
 	import '#lib/styles.css';
 
 	const layoutState = getLayoutState();
+	const modules =
+		page.url.searchParams.get('autoScroll') === 'on' ? [wrapping(), autoScroll()] : [wrapping()];
 
 	let items = $state(getDefaultItems(20));
 
@@ -24,7 +28,7 @@
 	<title>Wrapping — Svelte Sortable List</title>
 </svelte:head>
 
-<SortableList.Root {...layoutState.props} ondrop={handleDrop} ondragend={handleDragEnd}>
+<SortableList.Root {...layoutState.props} {modules} ondrop={handleDrop} ondragend={handleDragEnd}>
 	{#each items as item, index (item.id)}
 		<SortableList.Item {...item} {index}>
 			<div class="ssl-item-content">
