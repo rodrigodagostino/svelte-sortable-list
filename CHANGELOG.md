@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.0] (2026-12-20)
+
+### Added
+
+- Support wrapping with items of varying sizes.
+- [BREAKING] Extract wrapping into opt-in `wrapping()` module.
+
+### Performance
+
+- Limit offscreen animations during keyboard dragging in wrapped lists.
+
 ## [3.1.0] (2026-12-19)
 
 ### Changed
@@ -393,7 +404,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Align demo pages with ghost replacement refactor.
 - Avoid messing with dragged item fixed position in **“Inside custom dialog”** demo page.
 
-[unreleased]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.1.0...HEAD
+[unreleased]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.2.0...HEAD
+[3.2.0]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.1...v3.1.0
 [3.0.1]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/rodrigodagostino/svelte-sortable-list/compare/v3.0.0-next.9...v3.0.0
