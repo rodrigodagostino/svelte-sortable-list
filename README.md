@@ -85,7 +85,7 @@ A comprehensive package for creating accessible, sortable lists in Svelte applic
 
 - An ancestor that creates a stacking context (`transform`, `filter`, `opacity` below `1`, `isolation: isolate`, `contain`, `will-change`, a positioned element with a `z-index`…) prevents the dragged item from being rendered above content outside of it.
 - Wrapped lists can be keyboard-navigated across the main axis only.
-- Wrapping (line breaks) is limited to horizontal lists with items of identical width and height.
+- Wrapping (line breaks) is supported only in horizontal lists.
 - The scroll container is taken to be the nearest ancestor with `overflow: auto` or `overflow: scroll`, or the nearest dialog. Wrap the list so that this ancestor is the element that really scrolls, otherwise auto scrolling stops at an ancestor that never moves and the window never takes over.
 - On touch devices, a tap on plain item content does not fire a `click` event, since the long-press context menu has to be suppressed there. Attach click handlers to interactive elements inside the item rather than to the item content itself.
 
@@ -341,8 +341,8 @@ This package follows the [Compound Component Pattern](https://www.smashingmagazi
 | `isDisabled`         | `boolean \| undefined`                  | `false`                                                     | `true` \| `false`                                     | When `true`, allows list items to be focused but prevents dragging (both pointer and keyboard) and applies dimmed styling. Interactive elements within items are disabled.                                                                                                                                                                                           |
 | `announcements`      | `object \| undefined`                   | `undefined`                                                 | Object                                                | Custom announcements for screen readers during drag-and-drop operations.                                                                                                                                                                                                                                                                                             |
 
-> [!WARNING]
-> **Wrapping limitations**: Currently, wrapping support is limited to horizontal lists with items of identical width and height. Other variations may produce unexpected results.
+> [!NOTE]
+> Set `direction="horizontal"` and `hasWrapping` to wrap items across rows. Items can have different widths and heights. During a drag, the placeholder shows where the item will land as the rows reflow.
 
 ### `<SortableList.Root>` events
 

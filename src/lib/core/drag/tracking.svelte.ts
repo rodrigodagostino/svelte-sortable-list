@@ -1,3 +1,5 @@
+import { flushSync } from 'svelte';
+import { createWrappingPreview } from '../positioning/wrapping.svelte.js';
 import type { SortableListRootState as RootState } from '#lib/states/index.js';
 import {
 	addScrollListener,
@@ -6,6 +8,7 @@ import {
 	getClosestScrollableAncestor,
 	getCollidingItemRect,
 	getItemRectWithOffset,
+	getPlaceholder,
 	getVisibleRange,
 	isFullyVisible,
 	isRootElement,
@@ -23,6 +26,7 @@ export type Tracking = ReturnType<typeof createTracking>;
 // Scroll events and pointer moves share a frame budget. Only pointer moves emit ondrag.
 export function createTracking(rootState: RootState, autoScroll?: AutoScrollModule) {
 	const { crossList } = rootState;
+	createWrappingPreview(rootState);
 	const ref = $derived(rootState.ref);
 	const scrollableAncestor = $derived(ref ? getClosestScrollableAncestor(ref) : undefined);
 	let scrollOrigin = { left: 0, top: 0 };
@@ -66,7 +70,15 @@ export function createTracking(rootState: RootState, autoScroll?: AutoScrollModu
 
 		// Offset the dragged rect by the current scroll.
 		const draggedRectWithOffset = getItemRectWithOffset(draggedRect, rootState.scrollOffset);
-		const collidingItemRect = getCollidingItemRect(draggedRectWithOffset, rootState.itemRects);
+		const preview = rootState.wrappedPreview;
+		const collidingItemRect = getCollidingItemRect(
+			draggedRectWithOffset,
+			preview?.slots ?? rootState.itemRects
+		);
+		if (preview?.blocked) {
+			if (preview.blocked === collidingItemRect) return;
+			preview.blocked = undefined;
+		}
 		if (collidingItemRect) {
 			rootState.targetItem = collidingItemRect.ref;
 			if (crossList) crossList.targetList = null;
@@ -113,6 +125,8 @@ export function createTracking(rootState: RootState, autoScroll?: AutoScrollModu
 			if (!rootState.draggedItem) return;
 
 			rootState.pointer = { x: lastClientX, y: lastClientY };
+			// Measure the current pointer position even for a single move between rows.
+			if (rootState.isWrapping) flushSync();
 			updateTargetItem();
 
 			rootState.props.ondrag?.(dragEvent(rootState, 'pointer'));
@@ -143,7 +157,9 @@ export function createTracking(rootState: RootState, autoScroll?: AutoScrollModu
 				? rootState.focusedItem
 				: crossList?.targetList
 					? crossList.targetList.targetItem
-					: rootState.targetItem;
+					: rootState.wrappedPreview
+						? getPlaceholder(rootState.ref!)
+						: rootState.targetItem;
 
 		if (scrollTarget && scrollableAncestor && !isFullyVisible(scrollTarget, scrollableAncestor))
 			scrollIntoView(

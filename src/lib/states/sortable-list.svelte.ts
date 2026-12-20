@@ -26,6 +26,9 @@ export class SortableListRootState {
 	get isKeyboardDrag() {
 		return this.dragState.startsWith('kbd');
 	}
+	get isWrapping() {
+		return this.props.hasWrapping && this.props.direction === 'horizontal';
+	}
 
 	/* Geometry measured during the drag */
 	rect: DOMRect | null = null;
@@ -36,6 +39,8 @@ export class SortableListRootState {
 	isWithinBounds: boolean = $state(true);
 	scrollOffset: { left: number; top: number } = $state.raw({ left: 0, top: 0 });
 	visibleRange: { first: number; last: number } | null = null;
+	wrappedPreview: { slots: ItemRect[]; placeholderRect: ItemRect; blocked?: ItemRect } | null =
+		$state.raw(null);
 	// Peer lists use these to finish a drop before handling the next input.
 	handleKeyDown: ((e: KeyboardEvent, target: HTMLElement) => Promise<void>) | null =
 		$state.raw(null);

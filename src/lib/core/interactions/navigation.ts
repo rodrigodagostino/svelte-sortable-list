@@ -14,7 +14,7 @@ export function getMovement(key: string, state: RootState): Movement | undefined
 	return { kind: alongList ? 'sibling' : 'peer', step: backwards ? -1 : 1 };
 }
 
-function destination(
+function getNextItem(
 	list: HTMLUListElement,
 	current: HTMLLIElement | null,
 	movement: Movement,
@@ -32,7 +32,7 @@ export function moveFocus(state: RootState, movement: Movement) {
 		state.crossList?.focusPeer(state, movement.step);
 		return true;
 	}
-	const next = destination(state.ref!, state.focusedItem, movement);
+	const next = getNextItem(state.ref!, state.focusedItem, movement);
 	if (!next || next === state.focusedItem) return false;
 	next.focus({ preventScroll: true });
 	return true;
@@ -46,12 +46,12 @@ export function moveTarget(state: RootState, movement: Movement) {
 	const peer = crossList?.targetList;
 	if (crossList && peer?.targetItem) {
 		// The peer placeholder represents a valid insertion point after its last item.
-		const next = destination(peer.ref, peer.targetItem, movement, true);
+		const next = getNextItem(peer.ref, peer.targetItem, movement, true);
 		if (!next || next === peer.targetItem) return false;
 		crossList.targetList = { ...peer, ...getTargetItemFields(next) };
 	} else {
 		const current = state.targetItem ?? draggedItem;
-		const next = destination(state.ref!, current, movement);
+		const next = getNextItem(state.ref!, current, movement);
 		if (!next || next === current) return false;
 		state.targetItem = next;
 	}

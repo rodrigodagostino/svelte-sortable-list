@@ -36,6 +36,14 @@ export function createItemPosition(rootState: RootState, item: Item) {
 	);
 
 	const targetRect = $derived(scrolledRect(rootState, targetIndex));
+	const placeholderRect = $derived(
+		item.isDragged ? rootState.wrappedPreview?.placeholderRect : undefined
+	);
+	const size = $derived(
+		placeholderRect && (rootState.isKeyboardDrag || rootState.dragState.includes('drop'))
+			? placeholderRect
+			: rect
+	);
 
 	// A pointer drop animates the transform to zero, so anchor the fixed
 	// element at its destination first. Keyboard moves keep the original anchor.
@@ -44,6 +52,11 @@ export function createItemPosition(rootState: RootState, item: Item) {
 		if (rootState.dragState === 'ptr-drop-starting' || rootState.dragState === 'ptr-dropping') {
 			const peer = rootState.crossList?.targetList?.targetItem;
 			if (peer) return getItemRect(peer);
+			if (placeholderRect)
+				return {
+					x: placeholderRect.x - rootState.scrollOffset.left,
+					y: placeholderRect.y - rootState.scrollOffset.top,
+				};
 			if (draggedRect && targetRect && draggedIndex !== null && targetIndex !== null) {
 				const offset = targetOffset(rootState, draggedRect, targetRect, draggedIndex, targetIndex);
 				return { x: draggedRect.x + offset.x, y: draggedRect.y + offset.y };
@@ -107,6 +120,7 @@ export function createItemPosition(rootState: RootState, item: Item) {
 	}
 
 	function getNeighborTransform() {
+		if (rootState.isWrapping) return undefined;
 		if (rootState.props.canRemoveOnDropOut && !rootState.isWithinBounds) return undefined;
 
 		if (
@@ -153,25 +167,23 @@ export function createItemPosition(rootState: RootState, item: Item) {
 
 		if (!targetRect || typeof targetIndex !== 'number') return origin;
 
+		if (rootState.isWrapping)
+			return placeholderRect && rect
+				? `translate3d(${placeholderRect.x - rect.x}px, ${placeholderRect.y - rect.y}px, 0)`
+				: origin;
 		return targetTransform(rootState, draggedRect!, targetRect, draggedIndex!, targetIndex);
 	}
 
 	function getStartingDropTransform() {
-		const peerTarget = rootState.crossList?.targetList?.targetItem;
-		if (peerTarget) {
-			// Take a live read of the dragged item’s rect to avoid stale values.
-			const draggedRectLive = rootState.draggedItem!.getBoundingClientRect();
-			const peerTargetRect = getItemRect(peerTarget);
-			const x = draggedRectLive.x - peerTargetRect.x;
-			const y = draggedRectLive.y - peerTargetRect.y;
-
+		// Take a live read of the dragged item’s rect to avoid stale values.
+		const draggedRectLive = rootState.draggedItem!.getBoundingClientRect();
+		if ((rootState.crossList?.targetList?.targetItem || placeholderRect) && anchor) {
+			const x = draggedRectLive.x - anchor.x;
+			const y = draggedRectLive.y - anchor.y;
 			return `translate3d(${x}px, ${y}px, 0)`;
 		}
 
 		if (!targetRect || typeof targetIndex !== 'number') return origin;
-
-		// Take a live read of the dragged item’s rect to avoid stale values.
-		const draggedRectLive = rootState.draggedItem!.getBoundingClientRect();
 
 		const x =
 			rootState.props.direction === 'vertical'
@@ -204,7 +216,10 @@ export function createItemPosition(rootState: RootState, item: Item) {
 
 	const styleTransform = $derived.by(() => {
 		void rootState.dragState;
-		if (rootState.isKeyboardDrag) void rootState.scrollOffset;
+		if (rootState.isKeyboardDrag) {
+			void rootState.scrollOffset;
+			void placeholderRect;
+		}
 		if (item.isDragged) void rootState.pointer;
 		void rootState.targetItem;
 		void rootState.isWithinBounds;
@@ -233,10 +248,10 @@ export function createItemPosition(rootState: RootState, item: Item) {
 			return anchor ? `${toFixedPosition('y', anchor.y, rootState.fixedOrigin)}px` : undefined;
 		},
 		get width() {
-			return item.isDragged && rect ? `${rect.width}px` : undefined;
+			return item.isDragged && size ? `${size.width}px` : undefined;
 		},
 		get height() {
-			return item.isDragged && rect ? `${rect.height}px` : undefined;
+			return item.isDragged && size ? `${size.height}px` : undefined;
 		},
 		get transform() {
 			return styleTransform;

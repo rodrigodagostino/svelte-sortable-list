@@ -39,6 +39,7 @@
 		{ text: 'With handle', path: '/with-handle' },
 		{ text: 'Delay', path: '/delay' },
 		{ text: 'Wrapping', path: '/wrapping' },
+		{ text: 'Wrapping with varying sizes', path: '/wrapping-varying-sizes' },
 		{ text: 'Bounds', path: '/bounds' },
 		{ text: 'Locked axis', path: '/locked-axis' },
 		{ text: 'Images', path: '/images' },

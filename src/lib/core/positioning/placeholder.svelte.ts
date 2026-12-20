@@ -47,6 +47,8 @@ export function createPlaceholderPosition(
 	function getStyleTransform() {
 		if (rootState.crossList?.targetList?.state === rootState) return getPeerTransform();
 
+		if (rootState.isWrapping) return origin;
+
 		if (!draggedRect || !targetRect || draggedIndex === null || targetIndex === null) return origin;
 
 		return targetTransform(rootState, draggedRect, targetRect, draggedIndex, targetIndex);
@@ -75,6 +77,7 @@ export function createPlaceholderPosition(
 			return !isVertical && collapsed ? 0 : `${draggedRect?.width}px`;
 		},
 		get height() {
+			if (rootState.isWrapping && rootState.draggedItem) return undefined;
 			return isVertical && collapsed ? 0 : `${draggedRect?.height}px`;
 		},
 		get margin() {
